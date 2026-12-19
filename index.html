@@ -107,6 +107,10 @@ textarea,input,select{font-family:inherit}
 .st{display:inline-block;font-size:9.5px;font-weight:700;border-radius:99px;padding:2px 7px;margin-top:3px;border:0;font-family:inherit;cursor:pointer}
 .st.ok{background:var(--green-soft);color:var(--green-d)}
 .st.late{background:var(--amber-soft);color:#A5741C}
+.payact{margin-top:9px}
+.paybtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:42px;border-radius:12px;border:1px solid #CFE6D8;background:#EAF6EE;color:#2F7D52;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.paybtn svg{width:16px;height:16px;flex:0 0 auto}
+.paybtn.on{background:var(--green);border-color:var(--green);color:#fff}
 .remind{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px dashed #F0E2C6}
 .rbtn{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;height:36px;border:0;border-radius:12px;background:#E9F7EE;color:#2F7D52;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .rbtn svg{width:14px;height:14px}
@@ -723,8 +727,10 @@ function viewPayments(){
     const p = !!S.pays[c.id];
     return '<div class="pay '+(p?"":"late")+'"><div class="pmain"><img class="av" src="'+av(c.av)+'">'+
       '<div class="rmeta"><div class="pn" style="font-size:13.5px;font-weight:700">'+esc(c.name)+'</div><div class="rsub" style="font-size:10.5px">أم: '+esc(c.mother)+'</div></div>'+
-      '<div class="amt"><div class="av2">'+fmt(c.fee)+' <span>ج.م</span></div>'+
-      '<button class="st '+(p?"ok":"late")+'" onclick="togglePay(\''+c.id+'\')">'+(p?"مدفوع":"متأخر")+'</button></div></div>'+
+      '<div class="amt"><div class="av2">'+fmt(c.fee)+' <span>ج.م</span></div></div></div>'+
+      '<div class="payact"><button class="paybtn'+(p?" on":"")+'" onclick="togglePay(\''+c.id+'\')" aria-label="'+(p?"تراجع عن الدفع":"تسجيل الدفع")+'">'+
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'+
+      '<span>'+(p?"مدفوع · تراجع":"تم الدفع")+'</span></button></div>'+
       (p?"":'<div class="remind"><a class="rbtn" href="'+esc(waLink(c.phone, remindText(c)))+'" target="_blank" rel="noopener">'+I.wa+'تذكير واتساب</a></div>')+
       '</div>';
   }).join("");
@@ -734,7 +740,7 @@ function viewPayments(){
     '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="foot">'+paidCount+' مدفوع · '+(total-paidCount)+' متأخر · الإجمالي '+fmt(sum)+' ج.م</div></div>'+
     '<div class="sec"><div class="t">كل الأطفال</div><div class="n">'+total+'</div></div>'+
     '<div class="list">'+rows+'</div>'+
-    '<div class="hintline">دوسي على «مدفوع / متأخر» عشان تغيّري الحالة.</div>';
+    '<div class="hintline">دوسي على «تم الدفع» أول ما تحصّلي، ولو حصلت غلطة دوسي على «مدفوع» تاني وترجع متأخرة.</div>';
 }
 function remindText(c){
   return "أهلاً ماما "+c.mother+"، فاتورة "+arMonth(S.month)+" لـ"+c.name+" لسه متأخرة: "+fmt(c.fee)+" ج.م.\nلو حابة أي مساعدة قولّلي. — "+S.nursery.name;
