@@ -180,6 +180,10 @@ a.btn{text-decoration:none}
 .dstat span{font-size:10.5px;font-weight:700;color:#8B978D}
 .dfoot{grid-column:1/-1;font-size:10px;font-weight:700;color:#A9B2A9;text-align:center;padding-top:2px}
 .btn:disabled{opacity:.6}
+
+html,body{overflow-x:hidden}
+.kid:active .ph{transform:scale(.97)}
+.ph{transition:transform .08s}
 </style>
 </head>
 <body>
@@ -415,7 +419,7 @@ function viewChildren(){
     '<div class="search">'+I.search+'<input id="q" placeholder="دوّري على طفل أو أم…" value="'+esc(S.q)+'" oninput="onSearch(this.value)"></div>'+
     '<div class="sec"><div class="t">كل الأطفال</div><div class="n">'+list.length+'</div></div>'+
     '<div class="list">'+(list.length ? list.map(c=>
-      '<div class="row" onclick="editChild(\''+c.id+'\')"><img class="av" src="'+av(c.av)+'">'+
+      '<div class="row" role="button" onclick="editChild(\''+c.id+'\')"><img class="av" alt="" src="'+av(c.av)+'">'+
       '<div class="rmeta"><div class="rname">'+esc(c.name)+(c.allergy?' <span class="chip warn">'+esc(c.allergy)+'</span>':'')+'</div>'+
       '<div class="rsub">'+c.age+' سنين · أم: '+esc(c.mother)+'</div></div>'+
       '<div style="color:#C8D1C9">'+I.chev+'</div></div>').join("")
@@ -501,7 +505,7 @@ function viewAttendance(){
   const kids = S.children.filter(c=> !S.onlyAbsent || !a[c.id]);
   const grid = kids.length ? kids.map(c=>{
       const on = !!a[c.id];
-      return '<button class="kid '+(on?"":"abs")+'" onclick="toggleAtt(\''+c.id+'\')">'+
+      return '<button class="kid '+(on?"":"abs")+'" aria-label="'+esc(c.name)+'" onclick="toggleAtt(\''+c.id+'\')">'+
         '<div class="ph"><img src="'+av(c.av)+'">'+
         '<div class="badge '+(on?"y":"n")+'">'+(on?I.check:I.x)+'</div></div>'+
         '<div class="kn">'+esc(c.name.split(" ")[0])+'</div></button>';
@@ -572,7 +576,7 @@ function viewDay(){
   if(!c) return header("اليوم","لسه مفيش أطفال")+'<div class="empty">ضيفي أطفال الأول من تاب «الأطفال»</div>';
   const rec = recOf(c.id, S.date);
   const present = attFor(S.date)[c.id];
-  const strip = S.children.map(x=>'<button class="sitem '+(x.id===c.id?"on":"")+'" onclick="pickChild(\''+x.id+'\')"><img src="'+av(x.av)+'">'+esc(x.name.split(" ")[0])+'</button>').join("");
+  const strip = S.children.map(x=>'<button class="sitem '+(x.id===c.id?"on":"")+'" onclick="pickChild(\''+x.id+'\')"><img alt="" src="'+av(x.av)+'">'+esc(x.name.split(" ")[0])+'</button>').join("");
   return header("اليوم", esc(c.name)+' · أم: '+esc(c.mother),
       '<span class="chip '+(present?"ok":"soft")+'">'+(present?"حاضر":"غايب")+'</span>')+
     '<div class="dstrip small">'+dayPickerStrip()+'</div>'+
@@ -609,7 +613,7 @@ function pickChild(id){ S.sel=id; render(); }
 function tg(k,label,on,sub,ic,bg,fg){
   return '<div class="tg"><div class="tico" style="background:'+bg+';color:'+fg+'">'+ic+'</div>'+
     '<div class="tmeta"><div class="tt">'+label+'</div><div class="ts">'+(on?sub:"لسه مسجّلش")+'</div></div>'+
-    '<button class="sw '+(on?"on":"")+'" onclick="toggleDay(\''+k+'\')"><i></i></button></div>';
+    '<button class="sw '+(on?"on":"")+'" aria-label="'+label+'" onclick="toggleDay(\''+k+'\')"><i></i></button></div>';
 }
 
 async function saveRec(patch){
