@@ -341,8 +341,13 @@ async function refresh(){
     S.att={}; (d.att||[]).forEach(a=>{ (S.att[a.d]=S.att[a.d]||{})[a.child_id]=a.present; });
     S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]=x.confirmed_at; });
     S.recs={}; (d.recs||[]).forEach(r=>{ r.photo=safePhoto(r.photo); r.has_photo=!!(r.has_photo||r.photo); S.recs[r.d+"|"+r.child_id]=r; });
-    const feeOf={}; (S.children||[]).forEach(c=>{ feeOf[c.id]=c.fee||0; });
-    S.pays={}; S.snap={}; (d.pays||[]).forEach(p=>{ S.pays[p.child_id] = p.paid ? (p.amount==null ? (feeOf[p.child_id]||0) : p.amount) : (p.amount||0); if(p.fee_snapshot!=null) S.snap[p.child_id]=p.fee_snapshot; });
+    const feeMap={}; (S.children||[]).forEach(c=>{ feeMap[c.id]=c.fee||0; });
+    S.pays={}; S.snap={};
+    (d.pays||[]).forEach(p=>{ if(p.fee_snapshot!=null) S.snap[p.child_id]=p.fee_snapshot; });
+    (d.pays||[]).forEach(p=>{
+      const base = (p.fee_snapshot!=null ? p.fee_snapshot : (feeMap[p.child_id]||0));
+      S.pays[p.child_id] = p.paid ? (p.amount==null ? base : p.amount) : (p.amount||0);
+    });
     if(S.user && S.user.must_change){ renderChangePw(true); return; }
     if(!S.sel || !S.children.some(c=>c.id===S.sel)) S.sel = S.children[0] ? S.children[0].id : null;
     storeSession();
@@ -987,10 +992,15 @@ async function doExport(kind){
     let lines = ["اسم الطفل,السن,الأم,الواتساب,حساسية,المصروف,التاريخ,حاضر"];
     const att = d.attendance||[];
     const kids = (d.children||[]).filter(c=>!c.deleted);
+    const snapBy = {};
+    (d.payments||[]).forEach(p=>{ if(p.fee_snapshot!=null) snapBy[p.child_id+"|"+p.month]=p.fee_snapshot; });
     if(att.length){
       att.forEach(a=>{
         const c = kids.find(k=>k.id===a.child_id) || kids.find(k=>k.name===a.child);
-        lines.push([csv(a.child), c?c.age:"", csv(c?c.mother:""), csv(c?c.phone:""), csv(c?c.allergy:""), c?c.fee:"", a.date, a.present?"حاضر":"غايب"].join(","));
+        const m = String(a.date||"").slice(0,7);
+        const snap = c ? snapBy[c.id+"|"+m] : null;
+        const feeCell = (snap!=null ? snap : (c?c.fee:""));
+        lines.push([csv(a.child), c?c.age:"", csv(c?c.mother:""), csv(c?c.phone:""), csv(c?c.allergy:""), feeCell, a.date, a.present?"حاضر":"غايب"].join(","));
       });
     } else {
       kids.forEach(c=> lines.push([csv(c.name), c.age, csv(c.mother), csv(c.phone), csv(c.allergy), c.fee, "", ""].join(",")));

@@ -265,7 +265,7 @@ async function load(){
     renderList();
   }catch(e){
     if(String(e.message).indexOf("AUTH")>=0 || String(e.message).indexOf("NOT_ADMIN")>=0){
-      localStorage.removeItem(LS_ADMIN); A.token=null; renderLogin(); toast("سجّل الدخول تاني"); return;
+      localStorage.removeItem(LS_ADMIN); A.token=null; clearResult(); renderLogin(); toast("سجّل الدخول تاني"); return;
     }
     toast("مشكلة في الاتصال");
   }
@@ -309,6 +309,7 @@ async function doLogin(){
 
 function logout(){
   const t=A.token; A.token=null; A.user=null;
+  clearResult();
   localStorage.removeItem(LS_ADMIN);
   renderLogin();
   if(t) rpc("api_logout",{p_token:t}).catch(()=>{});
@@ -354,7 +355,9 @@ function renderList(){
   const n = A.list.length;
   el("view").innerHTML =
     '<div class="hdr"><div style="flex:1;min-width:0"><div class="h1">الحضانات</div><div class="sub"><b>'+n+'</b> حساب على حضانتي</div></div>'+
-      '<button class="btn sm" onclick="openCreate()">'+I.plus+'حضانة جديدة</button></div>'+
+      '<div style="display:flex;gap:8px;align-items:center">'+
+        '<button class="btn sm" onclick="openCreate()">'+I.plus+'حضانة جديدة</button>'+
+        '<button class="btn sm ghost" onclick="logout()">خروج</button></div></div>'+
     '<div id="result"></div>'+
     '<div class="list">'+(n? A.list.map(nur=>{
       const users = (nur.users||[]).map(u=>esc(u.username)).join(" · ");
@@ -389,10 +392,17 @@ function renderList(){
   renderResult();
 }
 
-function showResult(html){ A.result=html; const r=el("result"); if(r) r.innerHTML='<div class="resultbox">'+html+'</div>'; }
-function renderResult(){ const r=el("result"); if(r) r.innerHTML = A.result ? '<div class="resultbox">'+A.result+'</div>' : ""; }
+function showResult(html, name){ A.result=html; A.resultName=name||""; renderResult(); }
+function renderResult(){
+  const r=el("result"); if(!r) return;
+  if(!A.result){ r.innerHTML=""; return; }
+  const head = A.resultName ? '<div class="rsub" style="margin:0 0 6px">«'+esc(A.resultName)+'»</div>' : "";
+  r.innerHTML='<div class="resultbox">'+head+A.result+'</div>';
+}
+function clearResult(){ A.result=null; A.resultName=""; renderResult(); }
 
 function openCreate(){
+  clearResult();
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>حضانة جديدة</h3>'+
     '<div class="frow"><span class="lbl">اسم الحضانة</span><input class="field" id="c_name" placeholder="مثال: حضانة الفراشات"></div>'+
@@ -422,12 +432,13 @@ async function createNursery(){
     showResult('<div style="font-weight:800;margin-bottom:6px">اتعمل حساب «'+esc(name)+'»</div>'+
       '<div class="cred"><span>اسم المستخدم</span><b dir="ltr">'+esc(user)+'</b></div>'+
       '<div class="cred"><span>كلمة السر</span><b dir="ltr">'+esc(pass)+'</b></div>'+
-      '<div class="hintline" style="text-align:right">انسخهم وابعتهم للحضانة، وهيدخلوا بيهم من أي موبايل.</div>');
+      '<div class="hintline" style="text-align:right">انسخهم وابعتهم للحضانة، وهيدخلوا بيهم من أي موبايل.</div>', name);
     await load();
   }catch(e){ toast("مشكلة في الاتصال"); }
 }
 
 async function setActive(id, active, name){
+  clearResult();
   if(!active && !confirm("إيقاف «"+name+"»؟ مش هتقدروا يدخلوا لحد ما ترجّعها.")) return;
   try{
     await rpc("api_admin_set_active",{p_token:A.token,p_nursery_id:id,p_active:active});
@@ -437,6 +448,7 @@ async function setActive(id, active, name){
 }
 
 function addStaff(id, name){
+  clearResult();
   const u = prompt("اسم المستخدم للموظفة التانية («"+name+"»):");
   if(!u) return;
   const p = prompt("كلمة السر (8 حروف على الأقل، فيهم حرف ورقم):", genPw(9));
@@ -446,13 +458,14 @@ function addStaff(id, name){
      if(!r||!r.ok){ toast(r&&r.error==="username_taken"?"اسم المستخدم مستخدم":(r&&r.error==="weak"?"كلمة السر لازم 8 حروف على الأقل وفيهم حرف ورقم":"مش قادر أضيف")); return; }
      showResult('<div style="font-weight:800;margin-bottom:6px">اتضافت موظفة لـ«'+esc(name)+'»</div>'+
        '<div class="cred"><span>اسم المستخدم</span><b dir="ltr">'+esc(u)+'</b></div>'+
-       '<div class="cred"><span>كلمة السر</span><b dir="ltr">'+esc(p)+'</b></div>');
+       '<div class="cred"><span>كلمة السر</span><b dir="ltr">'+esc(p)+'</b></div>', name);
      load();
    })
    .catch(()=>toast("مشكلة في الاتصال"));
 }
 
 function resetPw(nurseryId){
+  clearResult();
   const nur = A.list.find(n=>n.id===nurseryId);
   const users = (nur&&nur.users)||[];
   const which = users.length>1 ? prompt("اسم المستخدم اللي عايز تغيّر كلمة سره: "+users.map(u=>u.username).join(" / "), users[0].username) : (users[0]?users[0].username:null);
@@ -467,7 +480,7 @@ function resetPw(nurseryId){
      showResult('<div style="font-weight:800;margin-bottom:6px">اتغيّرت كلمة سر «'+esc(target.username)+'»</div>'+
        '<div class="cred"><span>اسم المستخدم</span><b dir="ltr">'+esc(target.username)+'</b></div>'+
        '<div class="cred"><span>كلمة السر</span><b dir="ltr">'+esc(p)+'</b></div>'+
-       '<div class="hintline" style="text-align:right">أي جهاز كان داخل بالحساب ده لازم يسجّل دخول تاني.</div>');
+       '<div class="hintline" style="text-align:right">أي جهاز كان داخل بالحساب ده لازم يسجّل دخول تاني.</div>', (nur&&nur.name)||"");
    })
    .catch(()=>toast("مشكلة في الاتصال"));
 }
