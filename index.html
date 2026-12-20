@@ -666,7 +666,6 @@ function reportText(c,d,rec){
     "- نوم: "+(rec.sleep?"نام كويس":"لسه")+"\n"+
     "- حمام: "+(rec.toilet?"تمام":"لسه")+"\n"+
     (rec.note?"- ملاحظة: "+rec.note+"\n":"")+
-    (rec.photo?"- في صورة من اليوم\n":"")+
     S.nursery.name;
 }
 
@@ -832,7 +831,15 @@ function onDayPhoto(inp){
 function reportTapped(){ toast("بيفتح واتساب على رقم الأم"); }
 
 /* ================= broadcast ================= */
+function canShareFiles(){
+  try{
+    if(!navigator.canShare || !window.File) return false;
+    const f=new File([new Blob(["x"],{type:"image/jpeg"})],"p.jpg",{type:"image/jpeg"});
+    return !!navigator.canShare({files:[f]});
+  }catch(e){ return false; }
+}
 function viewMessage(){
+  const canPhoto = canShareFiles();
   return header("رسالة الجروب","رسالة واحدة لكل الأمهات")+
     '<div class="card" style="padding:11px"><span class="lbl">الرسالة</span>'+
     '<textarea class="field" id="msg" rows="4" placeholder="مثال: بكرة أجازة، الحضانة هتقفل الأحد…" oninput="setMsg(this.value)">'+esc(S.msg||"")+'</textarea>'+
@@ -840,7 +847,9 @@ function viewMessage(){
       (safePhoto(S.msgPhoto)
         ? '<div style="position:relative;flex:0 0 60px"><img class="thumb" src="'+esc(safePhoto(S.msgPhoto))+'"><button class="st late" style="position:absolute;top:-6px;left:-6px" onclick="clearMsgPhoto()">مسح</button></div>'
         : '<label class="photo-add">'+I.cam+'<span>صورة</span><input type="file" accept="image/*" style="display:none" onchange="onMsgPhoto(this)"></label>')+
-      '<div class="hintline" style="text-align:right;padding:0">الصورة اختيارية — لو حطيتيها بنحاول نبعت الصورة مع الكلام في نفس الشير.</div>'+
+      '<div class="hintline" style="text-align:right;padding:0">'+(canPhoto
+        ? 'الصورة اختيارية — لو حطيتيها هتتبعت مع الكلام في نفس الشير.'
+        : 'المتصفح ده مش بيبعت صور مع الشير — الكلام بس اللي هيتبعت، وابعتي الصورة لوحدها.')+'</div>'+
     '</div></div>'+
     '<div class="sec"><div class="t">كلام جاهز</div><div class="n">دوسة واحدة</div></div>'+
     '<div class="qrow">'+QUICK.map(q=>'<button class="q" onclick="quickMsg(this)">'+esc(q)+'</button>').join("")+'</div>'+
@@ -857,15 +866,18 @@ function onMsgPhoto(inp){ const f=inp.files&&inp.files[0]; if(!f) return; compre
 async function sendBroadcast(){
   const text=(S.msg||"").trim();
   if(!text && !S.msgPhoto){ toast("اكتبي رسالة الأول"); return; }
-  if(S.msgPhoto && navigator.canShare){
+  if(S.msgPhoto && canShareFiles()){
     try{
       const blob = await (await fetch(S.msgPhoto)).blob();
       const file = new File([blob],"photo.jpg",{type:blob.type||"image/jpeg"});
-      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:text}); toast("اختاري جروب الأمهات"); return; }
-    }catch(e){}
+      await navigator.share({files:[file],text:text});
+      toast("اختاري جروب الأمهات");
+      return;
+    }catch(e){ toast("الشير مالوش دعوة بالصورة — بنبعت الكلام بس"); }
   }
+  if(!text){ toast("المتصفح ده مش بيبعت صور مع الشير — اكتبي رسالة"); return; }
   openWA("https://wa.me/?text="+encodeURIComponent(text));
-  toast("واتساب هيسألك تختاري الجروب");
+  toast(S.msgPhoto ? "الصورة مش هتتبعت من المتصفح ده — الكلام بس" : "واتساب هيسألك تختاري الجروب");
 }
 
 /* ================= payments ================= */
@@ -876,7 +888,7 @@ function monthShift(n){
 }
 function feeOf(c){ const s=(S.snap||{})[c.id]; return (s==null ? (c.fee||0) : s); }
 function collectedOf(c){ return Math.min(feeOf(c), Math.max(0, Number(S.pays[c.id]||0))); }
-function isFullPaid(c){ const f=feeOf(c); return f > 0 ? collectedOf(c) >= f : true; }
+function isFullPaid(c){ const f=feeOf(c); if(!(f>0)) return false; return collectedOf(c) >= f; }
 const IC_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 const IC_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
 function viewPayments(){
@@ -887,9 +899,11 @@ function viewPayments(){
   const pct = sum? Math.round(paid*100/sum):0;
   const paidCount = S.children.filter(isFullPaid).length;
   const rowHtml = c=>{
-    const fee = feeOf(c), got = collectedOf(c), full = isFullPaid(c), part = !full && got>0;
+    const fee = feeOf(c), got = collectedOf(c), full = isFullPaid(c), part = !full && got>0, nofee = !(fee>0);
     const wa = '<a class="rbtn" href="'+esc(waLink(c.phone, remindText(c)))+'" target="_blank" rel="noopener">'+I.wa+'تذكير واتساب</a>';
-    const body = full
+    const body = nofee
+      ? '<div class="payinfo">بدون مصروف شهري</div>'
+      : full
       ? '<div class="payact"><button class="paybtn on" onclick="undoPay(\''+c.id+'\')" aria-label="تراجع عن الدفع">'+IC_CHECK+'<span>مدفوع · تراجع</span></button></div>'
       : part
       ? '<div class="payinfo"><b>دفع '+fmt(got)+'</b> · باقي '+fmt(Math.max(0,fee-got))+'</div>'+
@@ -1042,13 +1056,16 @@ async function doExport(kind){
     const snapBy = {};
     (d.payments||[]).forEach(p=>{ if(p.fee_snapshot!=null) snapBy[p.child_id+"|"+p.month]=p.fee_snapshot; });
     if(att.length){
+      const seen = {};
       att.forEach(a=>{
         const c = kids.find(k=>k.id===a.child_id) || kids.find(k=>k.name===a.child);
+        if(c) seen[c.id]=true;
         const m = String(a.date||"").slice(0,7);
         const snap = c ? snapBy[c.id+"|"+m] : null;
         const feeCell = (snap!=null ? snap : (c?c.fee:""));
         lines.push([csv(a.child), c?c.age:"", csv(c?c.mother:""), csv(c?c.phone:""), csv(c?c.allergy:""), feeCell, a.date, a.present?"حاضر":"غايب"].join(","));
       });
+      kids.forEach(c=>{ if(!seen[c.id]) lines.push([csv(c.name), c.age, csv(c.mother), csv(c.phone), csv(c.allergy), c.fee, "", "غايب"].join(",")); });
     } else {
       kids.forEach(c=> lines.push([csv(c.name), c.age, csv(c.mother), csv(c.phone), csv(c.allergy), c.fee, "", ""].join(",")));
     }
