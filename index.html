@@ -356,6 +356,7 @@ async function boot(){
   try{
     const me = await rpc("api_me",{p_token:S.token});
     S.user = me.user; storeSession();
+    if(!S.__maint){ S.__maint=true; try{ authed("api_maintenance",{}).catch(function(){}); }catch(e){} }
     if(S.user && S.user.must_change){ renderChangePw(true); return; }
   }catch(e){
     if(String(e.message).indexOf("AUTH")>=0 || String(e.message).indexOf("SUSPENDED")>=0){ signOut(true); renderLogin(); return; }

@@ -100,6 +100,10 @@ def main():
     for i, cid in enumerate(ids):
         rpc("api_pay_amount", {"p_token": tok, "p_child_id": cid, "p_month": month, "p_amount": plan[i]})
 
+    # photo retention: clear day photos older than 10 days (api_maintenance guards itself to once an hour)
+    maint = rpc("api_maintenance", {"p_token": tok})
+    print("photo retention:", maint)
+
     rpc("api_logout", {"p_token": tok})
     print("demo reseeded:", today, "children", len(ids), "month", month)
     return 0
