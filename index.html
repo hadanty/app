@@ -574,7 +574,8 @@ function editChild(id){
     '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="saveChild('+(id?"'"+c.id+"'":"null")+')">حفظ</button>'+
     '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
     (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px" onclick="archiveChild(\''+c.id+'\', true)">سجّلت خروجها (أرشفة)</button>':'')+
-    (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px;color:#B4553F" onclick="delChild(\''+c.id+'\')">امسحي الطفل نهائي</button>':'')+
+    (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px;color:#B4553F" onclick="delChild(\''+c.id+'\')">إخفاء الطفل</button>':'')+
+    (id?'<div class="hintline" style="text-align:right;margin-top:4px">الإخفاء بيشيل الطفل من القوايم بس بياناته ومدفوعاته بتفضل محفوظة. لو الطفل ساب الحضانة استخدمي «سجّلت خروجها».</div>':'')+
     '</div></div>';
 }
 function closeSheet(){ el("sheetRoot").innerHTML=""; }
