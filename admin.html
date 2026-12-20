@@ -386,9 +386,11 @@ function renderList(){
       else if(act==="on") setActive(id, true, nur.name||"");
     });
   });
+  renderResult();
 }
 
-function showResult(html){ const r=el("result"); if(r) r.innerHTML='<div class="resultbox">'+html+'</div>'; }
+function showResult(html){ A.result=html; const r=el("result"); if(r) r.innerHTML='<div class="resultbox">'+html+'</div>'; }
+function renderResult(){ const r=el("result"); if(r) r.innerHTML = A.result ? '<div class="resultbox">'+A.result+'</div>' : ""; }
 
 function openCreate(){
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+

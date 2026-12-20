@@ -342,7 +342,7 @@ async function refresh(){
     S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]=x.confirmed_at; });
     S.recs={}; (d.recs||[]).forEach(r=>{ r.photo=safePhoto(r.photo); r.has_photo=!!(r.has_photo||r.photo); S.recs[r.d+"|"+r.child_id]=r; });
     const feeOf={}; (S.children||[]).forEach(c=>{ feeOf[c.id]=c.fee||0; });
-    S.pays={}; (d.pays||[]).forEach(p=>{ S.pays[p.child_id] = p.paid ? (p.amount==null ? (feeOf[p.child_id]||0) : p.amount) : (p.amount||0); });
+    S.pays={}; S.snap={}; (d.pays||[]).forEach(p=>{ S.pays[p.child_id] = p.paid ? (p.amount==null ? (feeOf[p.child_id]||0) : p.amount) : (p.amount||0); if(p.fee_snapshot!=null) S.snap[p.child_id]=p.fee_snapshot; });
     if(S.user && S.user.must_change){ renderChangePw(true); return; }
     if(!S.sel || !S.children.some(c=>c.id===S.sel)) S.sel = S.children[0] ? S.children[0].id : null;
     storeSession();
@@ -614,7 +614,8 @@ async function toggleAtt(cid){
     const r = await authed("api_att_set",{p_child_id:cid, p_d:S.date, p_present:next, p_unlock:!!S.editing});
     if(!r || !r.ok){
       (S.att[S.date]=S.att[S.date]||{})[cid]=prev; render();
-      toast(r && r.error==="locked" ? "اليوم مقفول — دوسي «تعديل الحضور»" : "مش قادر أحفظ — جرّبي تاني");
+      if(r && r.error==="locked"){ toast("اليوم مقفول — دوسي «تعديل الحضور»"); refresh(); }
+      else { toast("مش قادر أحفظ — جرّبي تاني"); }
     }
   }catch(e){ (S.att[S.date]=S.att[S.date]||{})[cid]=prev; render(); handleErr(e); }
 }
@@ -623,6 +624,7 @@ async function confirmDay(){
   try{
     const r = await authed("api_day_confirm",{p_d:S.date});
     if(r && r.ok){ S.days[S.date]=r.confirmed_at; S.editing=false; render(); toast("اتأكد الحضور "+arTime(r.confirmed_at)); }
+    else { toast("مش قادر أثبّت الحضور — جرّبي تاني"); }
   }catch(e){ handleErr(e); }
 }
 
@@ -820,19 +822,20 @@ function monthShift(n){
   S.month = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
   refresh();
 }
-function collectedOf(c){ return Math.min(c.fee||0, Math.max(0, Number(S.pays[c.id]||0))); }
-function isFullPaid(c){ return (c.fee||0) > 0 ? collectedOf(c) >= (c.fee||0) : !!S.pays[c.id]; }
+function feeOf(c){ const s=(S.snap||{})[c.id]; return (s==null ? (c.fee||0) : s); }
+function collectedOf(c){ return Math.min(feeOf(c), Math.max(0, Number(S.pays[c.id]||0))); }
+function isFullPaid(c){ const f=feeOf(c); return f > 0 ? collectedOf(c) >= f : true; }
 const IC_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 const IC_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
 function viewPayments(){
   const total = S.children.length;
-  const sum = S.children.reduce((a,c)=>a+(c.fee||0),0);
+  const sum = S.children.reduce((a,c)=>a+feeOf(c),0);
   const paid = S.children.reduce((a,c)=>a+collectedOf(c),0);
   const late = sum-paid;
   const pct = sum? Math.round(paid*100/sum):0;
   const paidCount = S.children.filter(isFullPaid).length;
   const rowHtml = c=>{
-    const fee = c.fee||0, got = collectedOf(c), full = isFullPaid(c), part = !full && got>0;
+    const fee = feeOf(c), got = collectedOf(c), full = isFullPaid(c), part = !full && got>0;
     const wa = '<a class="rbtn" href="'+esc(waLink(c.phone, remindText(c)))+'" target="_blank" rel="noopener">'+I.wa+'تذكير واتساب</a>';
     const body = full
       ? '<div class="payact"><button class="paybtn on" onclick="undoPay(\''+c.id+'\')" aria-label="تراجع عن الدفع">'+IC_CHECK+'<span>مدفوع · تراجع</span></button></div>'
@@ -844,7 +847,7 @@ function viewPayments(){
         '<div class="remind">'+wa+'</div>';
     return '<div class="pay '+(full?"":"late")+'"><div class="pmain"><img class="av" src="'+av(c.av)+'">'+
       '<div class="rmeta"><div class="pn" style="font-size:13.5px;font-weight:700">'+esc(c.name)+'</div><div class="rsub" style="font-size:10.5px">أم: '+esc(c.mother)+'</div></div>'+
-      '<div class="amt"><div class="av2">'+fmt(c.fee)+' <span>ج.م</span></div></div></div>'+
+      '<div class="amt"><div class="av2">'+fmt(feeOf(c))+' <span>ج.م</span></div></div></div>'+
       body+'</div>';
   };
   const unpaid = S.children.filter(c=>!isFullPaid(c));
@@ -860,12 +863,12 @@ function viewPayments(){
     '<div class="hintline">دوسي على «تم الدفع» أول ما تحصّلي، ولو حصلت غلطة دوسي على «تراجع» وترجع زي ما كانت.</div>';
 }
 function remindText(c){
-  const due = Math.max(0, (c.fee||0) - collectedOf(c));
+  const due = Math.max(0, feeOf(c) - collectedOf(c));
   return "أهلاً ماما "+c.mother+"، فاتورة "+arMonth(S.month)+" لـ"+c.name+" لسه متأخرة: "+fmt(due)+" ج.م.\nلو حابة أي مساعدة قولّلي. — "+S.nursery.name;
 }
 function openPayAmount(cid){
   const c = S.children.find(x=>x.id===cid); if(!c) return;
-  const fee = c.fee||0, got = collectedOf(c), rest = Math.max(0, fee-got);
+  const fee = feeOf(c), got = collectedOf(c), rest = Math.max(0, fee-got);
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>تحصيل من '+esc(c.name)+'</h3>'+
     '<div class="paysum">'+
@@ -882,7 +885,7 @@ function openPayAmount(cid){
 async function confirmPayAmount(cid){
   const c = S.children.find(x=>x.id===cid); if(!c) return;
   const inp = el("payamt"); if(!inp) return;
-  const fee = c.fee||0, got = collectedOf(c);
+  const fee = feeOf(c), got = collectedOf(c);
   const add = Math.round(Number(inp.value||0));
   if(!isFinite(add) || add<0){ toast("اكتبي مبلغ صحيح"); return; }
   const next = Math.min(fee, got+add);
@@ -986,7 +989,7 @@ async function doExport(kind){
     const kids = (d.children||[]).filter(c=>!c.deleted);
     if(att.length){
       att.forEach(a=>{
-        const c = kids.find(k=>k.name===a.child);
+        const c = kids.find(k=>k.id===a.child_id) || kids.find(k=>k.name===a.child);
         lines.push([csv(a.child), c?c.age:"", csv(c?c.mother:""), csv(c?c.phone:""), csv(c?c.allergy:""), c?c.fee:"", a.date, a.present?"حاضر":"غايب"].join(","));
       });
     } else {
