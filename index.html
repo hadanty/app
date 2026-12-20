@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FAF5EC">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://gygaoajfprcwsrpuienq.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://gygaoajfprcwsrpuienq.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
 <script>try{if(window.top!==window.self){document.documentElement.innerHTML="";}}catch(e){document.documentElement.innerHTML="";}</script>
 <title>حضانتي</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234E8F6C'/%3E%3Cpath d='M10 7h11a2 2 0 0 1 2 2v16H12a2 2 0 0 1-2-2z' fill='%23FAF5EC'/%3E%3Cpath d='M13 12h7M13 16h7' stroke='%234E8F6C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -736,6 +736,7 @@ function flushNote(){
   if(p) saveRecAt(p.cid,p.d,{note:p.v});
 }
 window.addEventListener("pagehide", flushNote);
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="hidden") flushNote(); });
 
 function clearPhoto(){ const c=S.children.find(x=>x.id===S.sel); if(!c) return; saveRec({photo:""}).then(()=>render()); }
 
