@@ -750,8 +750,8 @@ function viewDay(){
     '</div>'+
     '<div class="card" style="overflow:hidden;margin-top:10px"><div class="wahead"><div class="wic">'+I.wa+'</div>هيتبعت على '+esc(c.phone)+'<span class="tag">واتساب</span></div>'+
       '<div class="bubble" id="bub" style="margin:0 10px 9px">'+esc(reportText(c,S.date,rec))+'</div></div>'+
-    '<div style="margin-top:10px"><a class="btn full" id="sendReport" href="'+esc(waLink(c.phone, reportText(c,S.date,rec)))+'" target="_blank" rel="noopener" onclick="reportTapped()">'+I.wa+'ابعت التقرير للأم</a></div>'+
-    '<div class="hintline">اللينك بيفتح واتساب على رقم الأم والرسالة جاهزة — إنتِ بس تدوسي «إرسال».</div>';
+    '<div style="margin-top:10px"><button class="btn full" id="sendReport" onclick="sendReport(\''+c.id+'\')">'+I.wa+'ابعت التقرير للأم</button></div>'+
+    '<div class="hintline" id="reporthint">'+reportHint(rec)+'</div>';
 }
 
 function dayPickerStrip(){
@@ -798,7 +798,7 @@ async function toggleDay(k){
   render();
   if(!ok) return;
   if(document.getElementById("bub")) document.getElementById("bub").textContent = reportText(c,S.date,recOf(c.id,S.date));
-  const link=document.getElementById("sendReport"); if(link) link.href = waLink(c.phone, reportText(c,S.date,recOf(c.id,S.date)));
+  const hint=document.getElementById("reporthint"); if(hint) hint.textContent = reportHint(recOf(c.id,S.date));
 }
 
 let noteTimer=null, notePending=null, noteBase=null;
@@ -813,7 +813,7 @@ function noteRevert(p){
   if(ta){ ta.value = p.before; const n2=document.getElementById("notecount"); if(n2) n2.textContent = ta.value.length+"/300"; }
   const c=S.children.find(x=>x.id===p.cid);
   const b=document.getElementById("bub"); if(b&&c) b.textContent = reportText(c,p.d,rec);
-  const link=document.getElementById("sendReport"); if(link&&c) link.href = waLink(c.phone, reportText(c,p.d,rec));
+  const hint=document.getElementById("reporthint"); if(hint) hint.textContent = reportHint(rec);
 }
 function setNote(v){
   const c = S.children.find(x=>x.id===S.sel); if(!c) return;
@@ -822,7 +822,7 @@ function setNote(v){
   const rec = Object.assign({}, recOf(cid,d), {note:v});
   S.recs[key]=rec;
   const b=document.getElementById("bub"); if(b) b.textContent = reportText(c,d,rec);
-  const link=document.getElementById("sendReport"); if(link) link.href = waLink(c.phone, reportText(c,d,rec));
+  const hint=document.getElementById("reporthint"); if(hint) hint.textContent = reportHint(rec);
   const nc=document.getElementById("notecount"); if(nc) nc.textContent = v.length+"/300";
   notePending={cid:cid, d:d, v:v, before:noteBase.note};
   clearTimeout(noteTimer);
@@ -883,7 +883,28 @@ function onDayPhoto(inp){
   toast("بنجهّز الصورة…");
   compressImage(f, async data=>{ const ok = await saveRec({photo:data}); render(); if(ok) toast("الصورة اتحفظت"); });
 }
-function reportTapped(){ toast("بيفتح واتساب على رقم الأم"); }
+function reportHint(rec){
+  const hasPhoto = !!(rec && rec.photo);
+  if(hasPhoto && canShareFiles()) return "التقرير والصورة هيتبعتوا مع بعض في الشير — تختاري شات الأم بنفسك.";
+  if(hasPhoto) return "المتصفح ده مش بيبعت صور مع الشير — التقرير بس اللي هيتبعت، وابعتي الصورة لوحدها.";
+  return "اللينك بيفتح واتساب على رقم الأم والرسالة جاهزة — إنتِ بس تدوسي «إرسال».";
+}
+async function sendReport(cid){
+  const c = S.children.find(x=>x.id===cid); if(!c) return;
+  const d = S.date, rec = recOf(cid,d);
+  const text = reportText(c,d,rec);
+  if(rec.photo && canShareFiles()){
+    try{
+      const blob = await (await fetch(rec.photo)).blob();
+      const file = new File([blob],"photo.jpg",{type:blob.type||"image/jpeg"});
+      await navigator.share({files:[file], text:text});
+      toast("اختاري شات «أم "+c.name.split(" ")[0]+"» — واتساب مش بيختار الرقم لوحده في الشير");
+      return;
+    }catch(e){ toast("الشير مالوش دعوة بالصورة — بنبعت التقرير بس"); }
+  }
+  openWA(waLink(c.phone, text));
+  toast(rec.photo ? "الصورة مش هتتبعت من المتصفح ده — التقرير بس، ابعتي الصورة لوحدها" : "بيفتح واتساب على رقم الأم");
+}
 
 /* ================= broadcast ================= */
 function canShareFiles(){
