@@ -480,6 +480,7 @@ async function createNursery(){
 async function setActive(id, active, name){
   clearResult();
   if(!active && !confirm("إيقاف «"+name+"»؟ مش هتقدروا يدخلوا لحد ما ترجّعها.")) return;
+  if(active && !confirm("تشغيل «"+name+"»؟ هتقدروا يدخلوا تاني.")) return;
   try{
     await rpc("api_admin_set_active",{p_token:A.token,p_nursery_id:id,p_active:active});
     toast(active?"اتشغّلت":"اتوقفت");

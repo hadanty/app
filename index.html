@@ -369,16 +369,18 @@ async function refresh(){
     const to = addDays(todayISO(), 1);
     const d = await authed("api_state", {p_from:from, p_to:to, p_month:S.month});
     S.nursery = d.nursery; S.user = d.user || S.user;
-    S.children = d.children || [];
+    const allKids = d.children || [];
     S.att={}; (d.att||[]).forEach(a=>{ (S.att[a.d]=S.att[a.d]||{})[a.child_id]=a.present; });
     S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]=x.confirmed_at; });
     S.recs={}; (d.recs||[]).forEach(r=>{ r.photo=safePhoto(r.photo); r.has_photo=!!(r.has_photo||r.photo); S.recs[r.d+"|"+r.child_id]=r; });
     const feeMap={}; (S.children||[]).forEach(c=>{ feeMap[c.id]=c.fee||0; });
-    S.fees={};
+    S.fees={}; S.meta={};
     try{
       const f = await authed("api_fees", {p_month:S.month});
-      ((f&&f.fees)||[]).forEach(x=>{ S.fees[x.child_id]=x.fee; });
+      ((f&&f.fees)||[]).forEach(x=>{ S.fees[x.child_id]=x.fee; S.meta[x.child_id]={since:x.since, archived:!!x.archived}; });
     }catch(e){}
+    S.archived = allKids.filter(c=> S.meta[c.id] && S.meta[c.id].archived);
+    S.children = allKids.filter(c=> !(S.meta[c.id] && S.meta[c.id].archived));
     S.pays={}; S.snap={};
     (d.pays||[]).forEach(p=>{ if(p.fee_snapshot!=null) S.snap[p.child_id]=p.fee_snapshot; });
     (d.pays||[]).forEach(p=>{
@@ -540,7 +542,12 @@ function viewChildren(){
       '<div class="rmeta"><div class="rname">'+esc(c.name)+(c.allergy?' <span class="chip warn">'+esc(c.allergy)+'</span>':'')+'</div>'+
       '<div class="rsub">'+c.age+' سنين · أم: '+esc(c.mother)+'</div></div>'+
       '<div style="color:#C8D1C9">'+I.chev+'</div></div>').join("")
-      : '<div class="empty">'+(total? 'مفيش نتايج للبحث':'لسه مفيش أطفال — دوسي «إضافة»')+'</div>')+'</div>';
+      : '<div class="empty">'+(total? 'مفيش نتايج للبحث':'لسه مفيش أطفال — دوسي «إضافة»')+'</div>')+'</div>'+
+    ((S.archived&&S.archived.length)? '<div class="sec"><div class="t">مؤرشفين</div><div class="n">'+S.archived.length+'</div></div>'+
+      '<div class="list">'+S.archived.map(c=>
+        '<div class="row"><img class="av" alt="" src="'+av(c.av)+'">'+
+        '<div class="rmeta"><div class="rname">'+esc(c.name)+'</div><div class="rsub">أم: '+esc(c.mother)+' · مسجّل خروجه</div></div>'+
+        '<button class="btn sm ghost" onclick="archiveChild(\''+c.id+'\', false)">رجّعها</button></div>').join("")+'</div>' : '');
 }
 function onSearch(v){
   S.q=v.trim();
@@ -550,7 +557,7 @@ function onSearch(v){
 }
 
 function editChild(id){
-  const c = id ? S.children.find(x=>x.id===id) : {id:null,name:"",age:3,mother:"",phone:"",allergy:"",fee:1500};
+  const c = id ? S.children.find(x=>x.id===id) : {id:null,name:"",age:3,mother:"",phone:"",allergy:"",fee:""};
   if(!c) return;
   const f=(k,v,opt)=>'<div class="frow"><span class="lbl">'+k+'</span><input class="field" id="f_'+v[0]+'" value="'+esc(v[1])+'" '+(v[2]||"")+'></div>';
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
@@ -563,7 +570,8 @@ function editChild(id){
     f("المصروف الشهري (ج.م)",["fee",c.fee,'type="number" inputmode="numeric"'])+
     '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="saveChild('+(id?"'"+c.id+"'":"null")+')">حفظ</button>'+
     '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
-    (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px;color:#B4553F" onclick="delChild(\''+c.id+'\')">امسحي الطفل</button>':'')+
+    (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px" onclick="archiveChild(\''+c.id+'\', true)">سجّلت خروجها (أرشفة)</button>':'')+
+    (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px;color:#B4553F" onclick="delChild(\''+c.id+'\')">امسحي الطفل نهائي</button>':'')+
     '</div></div>';
 }
 function closeSheet(){ el("sheetRoot").innerHTML=""; }
@@ -574,13 +582,24 @@ async function saveChild(id){
   const pf = el("f_phone"); if(pf) pf.value = phone;
   if(!name||!mother||!phone){ toast("الاسم واسم الأم والرقم لازم"); return; }
   const age=Math.max(1,Math.min(9,parseInt(g("age"))||3));
-  const fee=Math.max(0,parseInt(g("fee"))||0);
+  const feeRaw=String(g("fee")||"").trim();
+  if(!id && feeRaw===""){ toast("اكتبي المصروف الشهري"); return; }
+  const fee=Math.max(0,parseInt(feeRaw)||0);
   try{
     const r = await authed("api_child_save",{p_id:id||null,p_name:name,p_age:age,p_mother:mother,p_phone:phone,p_allergy:g("allergy"),p_fee:fee,p_av:(id?0:(1+Math.floor(Math.random()*22)))});
     if(!r || !r.ok){ toast(saveErrText(r && r.error)); return; }
     closeSheet();
     await refresh();
     toast(id?"اتحفظت التعديلات":"اتضاف الطفل");
+  }catch(e){ handleErr(e); }
+}
+async function archiveChild(id, val){
+  if(val && !confirm("تسجيل خروج الطفل؟ هيختفي من القوايم ومن شهور جاية، وتاريخه وفلوسه بتفضل محفوظة.")) return;
+  try{
+    const r = await authed("api_child_archive",{p_id:id, p_archived:!!val});
+    if(!r || !r.ok){ toast("مش قادر أسجّل الخروج"); return; }
+    closeSheet(); await refresh();
+    toast(val ? "اتسجّل خروجه — لسه في الأرشيف" : "رجّعناه للقايمة");
   }catch(e){ handleErr(e); }
 }
 async function delChild(id){
@@ -613,21 +632,26 @@ function viewAttendance(){
   const d = S.date;
   const a = attFor(d);
   const total = S.children.length;
-  const present = S.children.filter(c=>a[c.id]).length;
-  const absent = total-present;
+  const present = S.children.filter(c=>a[c.id]===true).length;
+  const absent = S.children.filter(c=>a[c.id]===false).length;
   const pct = total ? Math.round(present*100/total) : 0;
   const confirmed = dayConfirmed(d);
   const locked = confirmed && !S.editing;
   const isToday = d===todayISO();
 
-  const kids = S.children.filter(c=> !S.onlyAbsent || !a[c.id]);
-  const grid = kids.length ? kids.map(c=>{
-      const on = !!a[c.id];
+  const hasRecords = Object.keys(a).length > 0;
+  const kids = S.children.filter(c=> !S.onlyAbsent || a[c.id]===false);
+  const grid = S.children.length===0
+    ? '<div class="empty">لسه مفيش أطفال — ضيفيهم من تاب «الأطفال»</div>'
+    : (!hasRecords
+      ? '<div class="empty">محدش سجّل الحضور النهارده لسه — دوسي على الطفل اللي جه</div>'
+      : (kids.length ? kids.map(c=>{
+      const on = a[c.id]===true;
       return '<button class="kid '+(on?"":"abs")+'" aria-label="'+esc(c.name)+'" onclick="toggleAtt(\''+c.id+'\')">'+
         '<div class="ph"><img src="'+av(c.av)+'">'+
         '<div class="badge '+(on?"y":"n")+'">'+(on?I.check:I.x)+'</div></div>'+
         '<div class="kn">'+esc(c.name.split(" ")[0])+'</div></button>';
-    }).join("") : '<div class="empty">كل الأطفال متسجلين حاضرين</div>';
+    }).join("") : '<div class="empty">كل الأطفال متسجلين حاضرين</div>'));
 
   return header("الحضور", arDay(d))+
     dateStrip()+
@@ -637,7 +661,7 @@ function viewAttendance(){
         '<div style="display:flex;align-items:baseline;gap:6px"><b class="bignum">'+present+'</b><span class="smallnum">من '+total+'</span></div>'+
       '</div>'+
       '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="foot">'+present+' حاضر · '+absent+' غايب'+
+      '<div class="foot">'+(hasRecords? present+' حاضر · '+absent+' غايب' : 'محدش سجّل الحضور')+
         (confirmed?' · <b style="color:#3B7355">مقفول '+arTime(S.days[d])+'</b>':'')+
       '</div>'+
       (locked
@@ -920,13 +944,28 @@ function collectedOf(c){ return Math.min(feeOf(c), Math.max(0, Number(S.pays[c.i
 function isFullPaid(c){ const f=feeOf(c); if(!(f>0)) return false; return collectedOf(c) >= f; }
 const IC_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 const IC_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
+function monthKids(){
+  return S.children.filter(function(c){
+    const m=S.meta && S.meta[c.id];
+    if(!m || !m.since) return true;
+    return S.month >= m.since;
+  });
+}
 function viewPayments(){
-  const total = S.children.length;
-  const sum = S.children.reduce((a,c)=>a+feeOf(c),0);
-  const paid = S.children.reduce((a,c)=>a+collectedOf(c),0);
+  const kids = monthKids();
+  if(!kids.length){
+    return header("المدفوعات", arMonth(S.month))+
+      '<div class="card" style="padding:16px;text-align:center"><div style="font-weight:800;font-size:15px">مفيش بيانات للشهر ده</div>'+
+      '<div class="hintline" style="margin-top:6px">مفيش أطفال مسجّلين في الشهر ده.</div></div>';
+  }
+  const total = kids.length;
+  const sum = kids.reduce((a,c)=>a+feeOf(c),0);
+  const archivedIds = Object.keys(S.pays||{}).filter(function(id){ return !kids.some(function(c){return c.id===id;}); });
+  const archivedGot = archivedIds.reduce(function(a,id){ return a + Math.max(0, Number(S.pays[id]||0)); }, 0);
+  const paid = kids.reduce((a,c)=>a+collectedOf(c),0) + archivedGot;
   const late = sum-paid;
   const pct = sum? Math.round(paid*100/sum):0;
-  const paidCount = S.children.filter(isFullPaid).length;
+  const paidCount = kids.filter(isFullPaid).length;
   const rowHtml = c=>{
     const fee = feeOf(c), got = collectedOf(c), full = isFullPaid(c), part = !full && got>0, nofee = !(fee>0);
     const wa = '<a class="rbtn" href="'+esc(waLink(c.phone, remindText(c)))+'" target="_blank" rel="noopener">'+I.wa+'تذكير واتساب</a>';
@@ -945,14 +984,15 @@ function viewPayments(){
       '<div class="amt"><div class="av2">'+fmt(feeOf(c))+' <span>ج.م</span></div></div></div>'+
       body+'</div>';
   };
-  const unpaid = S.children.filter(c=>!isFullPaid(c));
+  const unpaid = kids.filter(c=>!isFullPaid(c));
   const paidList = S.children.filter(isFullPaid);
   const group = (t,n,arr)=> '<div class="sec"><div class="t">'+t+'</div><div class="n">'+n+'</div></div>'+
     '<div class="list">'+arr.map(rowHtml).join("")+'</div>';
   return header("المدفوعات", arMonth(S.month)+' · '+total+' طفل',
       '<div class="mnav"><button onclick="monthShift(-1)" aria-label="الشهر السابق">›</button><button onclick="monthShift(1)" aria-label="الشهر الجاي">‹</button></div>')+
     '<div class="card sum"><div class="r2"><div class="col"><div class="cl">اتحصّل</div><div class="cv g">'+fmt(paid)+' <span>ج.م</span></div></div><div class="vdiv"></div><div class="col l"><div class="cl">متأخر</div><div class="cv a">'+fmt(late)+' <span>ج.م</span></div></div></div>'+
-    '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="foot">'+paidCount+' مدفوع · '+(total-paidCount)+' متأخر · الإجمالي '+fmt(sum)+' ج.م</div></div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="foot">'+paidCount+' مدفوع · '+(total-paidCount)+' متأخر · الإجمالي '+fmt(sum)+' ج.م</div>'+
+      (archivedGot>0?'<div class="hintline" style="text-align:right;margin-top:6px">منهم '+fmt(archivedGot)+' ج.م محصّلة من أطفال خارج القايمة (مؤرشفين أو محذوفين) — الفلوس دي محسوبة في اتحصّل.</div>':'')+'</div>'+
     (unpaid.length? group("لسه ما دفعوش", unpaid.length, unpaid) : '')+
     (paidList.length? group("دفعوا", paidList.length, paidList) : '')+
     '<div class="hintline">دوسي على «تم الدفع» أول ما تحصّلي، ولو حصلت غلطة دوسي على «تراجع» وترجع زي ما كانت.</div>';
@@ -1049,7 +1089,8 @@ async function loadDataStats(){
     const days = (d.attendance_days||[]).length;
     const attRows = (d.attendance||[]).length;
     const recs = (d.day_records||[]).length;
-    const dates = (d.attendance||[]).map(a=>a.date).sort();
+    const norm = (x)=>{ const t=String(x||""); const m=t.match(/^(\d{2})-(\d{2})-(\d{4})$/); return m? (m[3]+"-"+m[2]+"-"+m[1]) : t; };
+    const dates = (d.attendance||[]).map(a=>norm(a.date)).filter(Boolean).sort();
     const span = dates.length ? (dates[0]+" → "+dates[dates.length-1]) : "—";
     const box = el("datastats");
     if(box) box.innerHTML =
@@ -1067,6 +1108,7 @@ function download(name, text, type){
   a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast("اتنزّل الملف: "+name);
 }
 
 async function doExport(kind){
