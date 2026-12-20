@@ -407,14 +407,15 @@ function renderList(){
         '<div class="admbtns">'+
           '<button class="btn sm ghost" data-act="staff" data-id="'+esc(nur.id)+'">+ موظفة تانية</button>'+
           '<button class="btn sm ghost" data-act="pw" data-id="'+esc(nur.id)+'">كلمة سر جديدة</button>'+
-          '<button class="btn sm ghost" data-act="purge" data-id="'+esc(nur.id)+'">مسح نهائي</button>'+
-          '<button class="btn sm ghost" style="color:#B4553F" data-act="del" data-id="'+esc(nur.id)+'">مسح الحضانة</button>'+
+          '<button class="btn sm ghost" data-act="purge" data-id="'+esc(nur.id)+'">مسح طفل نهائي</button>'+
+          '<button class="btn sm ghost" style="color:#B4553F" data-act="del" data-id="'+esc(nur.id)+'">مسح الحضانة نهائي</button>'+
           (nur.active
             ? '<button class="btn sm ghost" style="color:#B4553F" data-act="off" data-id="'+esc(nur.id)+'">إيقاف</button>'
             : '<button class="btn sm ghost" style="color:#3B7355" data-act="on" data-id="'+esc(nur.id)+'">تشغيل</button>')+
         '</div>'+
       '</div>';
     }).join("") : '<div class="empty">لسه مفيش حضانات. دوس «حضانة جديدة».</div>')+'</div>'+
+    '<div class="hintline">«مسح طفل نهائي» بيمسح طفل واحد وبياناته من غير رجوع. «مسح الحضانة نهائي» بيمسح الحضانة كلها — ومسموح بس لو مفيش أطفال ولا مدفوعات.</div>'+
     '<div class="hintline">الحضانة الموقوفة مش هتقدر تدخل، وبياناتها بتفضل محفوظة.</div>';
   el("view").querySelectorAll("[data-act]").forEach(b=>{
     b.addEventListener("click", ()=>{
@@ -494,7 +495,7 @@ function openStaff(nurseryId, nurseryName){
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>موظفة تانية — '+esc(nurseryName)+'</h3>'+
     '<div class="frow"><span class="lbl">اسم المستخدم</span><input class="field" id="sf_u" autocapitalize="none" spellcheck="false" placeholder="مثال: mona"></div>'+
-    '<div class="frow"><span class="lbl">كلمة السر</span><input class="field" id="sf_p" dir="ltr" value="'+esc(pw)+'"></div>'+
+    '<div class="frow"><span class="lbl">كلمة السر</span><input class="field" id="sf_p" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(pw)+'"></div>'+
     '<div class="hintline" style="text-align:right;margin:0 0 10px">8 حروف على الأقل، فيهم حرف ورقم. الحساب هيسألها تغيّر كلمة السر أول دخول.</div>'+
     '<div class="f2"><button class="btn ghost full" style="height:46px" onclick="closeSheet()">إلغاء</button><button class="btn full" style="height:46px" id="sf_go">إضافة</button></div>'+
     '</div></div>';
@@ -525,7 +526,7 @@ function openReset(nurseryId){
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>كلمة سر جديدة — '+esc(nur.name||"")+'</h3>'+
     '<div class="frow"><span class="lbl">الحساب</span><select class="field" id="rs_u">'+opts+'</select></div>'+
-    '<div class="frow"><span class="lbl">كلمة السر الجديدة</span><input class="field" id="rs_p" dir="ltr" value="'+esc(pw)+'"></div>'+
+    '<div class="frow"><span class="lbl">كلمة السر الجديدة</span><input class="field" id="rs_p" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(pw)+'"></div>'+
     '<div class="hintline" style="text-align:right;margin:0 0 10px">أي جهاز داخل بالحساب ده لازم يسجّل دخول تاني، وهيسألها تغيّر كلمة السر أول دخول.</div>'+
     '<div class="f2"><button class="btn ghost full" style="height:46px" onclick="closeSheet()">إلغاء</button><button class="btn full" style="height:46px" id="rs_go" disabled>تغيير</button></div>'+
     '</div></div>';

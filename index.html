@@ -501,11 +501,13 @@ function render(){
   document.body.classList.remove("logged-out");
   renderTabs();
   const v = el("view");
+  const keepTop = v ? v.scrollTop : 0;
   if(S.tab==="children") v.innerHTML = viewChildren();
   else if(S.tab==="attendance") v.innerHTML = viewAttendance();
   else if(S.tab==="day") v.innerHTML = viewDay();
   else if(S.tab==="message") v.innerHTML = viewMessage();
   else v.innerHTML = viewPayments();
+  if(v){ v.scrollTop = keepTop; v.scrollLeft = 0; }
 }
 
 function header(title, sub, right){
@@ -643,9 +645,9 @@ function viewAttendance(){
   const hasRecords = Object.keys(a).length > 0;
   const kids = S.children.filter(c=> !S.onlyAbsent || a[c.id]===false);
   const grid = S.children.length===0
-    ? '<div class="empty">لسه مفيش أطفال — ضيفيهم من تاب «الأطفال»</div>'
+    ? '<div class="empty" style="grid-column:1/-1">لسه مفيش أطفال — ضيفيهم من تاب «الأطفال»</div>'
     : (!hasRecords
-      ? '<div class="empty">محدش سجّل الحضور النهارده لسه — دوسي على الطفل اللي جه</div>'
+      ? '<div class="empty" style="grid-column:1/-1">'+(isToday?'محدش سجّل الحضور النهارده لسه':'محدش سجّل الحضور اليوم ده')+' — دوسي على الطفل اللي جه</div>'
       : (kids.length ? kids.map(c=>{
       const on = a[c.id]===true;
       return '<button class="kid '+(on?"":"abs")+'" aria-label="'+esc(c.name)+'" onclick="toggleAtt(\''+c.id+'\')">'+
@@ -952,10 +954,13 @@ function monthKids(){
     return S.month >= m.since;
   });
 }
+function monthNav(){
+  return '<div class="mnav"><button onclick="monthShift(-1)" aria-label="الشهر السابق">›</button><button onclick="monthShift(1)" aria-label="الشهر الجاي">‹</button></div>';
+}
 function viewPayments(){
   const kids = monthKids();
   if(!kids.length){
-    return header("المدفوعات", arMonth(S.month))+
+    return header("المدفوعات", arMonth(S.month), monthNav())+
       '<div class="card" style="padding:16px;text-align:center"><div style="font-weight:800;font-size:15px">مفيش بيانات للشهر ده</div>'+
       '<div class="hintline" style="margin-top:6px">مفيش أطفال مسجّلين في الشهر ده.</div></div>';
   }
@@ -986,7 +991,7 @@ function viewPayments(){
       body+'</div>';
   };
   const unpaid = kids.filter(c=>!isFullPaid(c));
-  const paidList = S.children.filter(isFullPaid);
+  const paidList = kids.filter(isFullPaid);
   const group = (t,n,arr)=> '<div class="sec"><div class="t">'+t+'</div><div class="n">'+n+'</div></div>'+
     '<div class="list">'+arr.map(rowHtml).join("")+'</div>';
   return header("المدفوعات", arMonth(S.month)+' · '+total+' طفل',
