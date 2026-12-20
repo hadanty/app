@@ -747,22 +747,37 @@ async function toggleDay(k){
   const link=document.getElementById("sendReport"); if(link) link.href = waLink(c.phone, reportText(c,S.date,recOf(c.id,S.date)));
 }
 
-let noteTimer=null, notePending=null;
+let noteTimer=null, notePending=null, noteBase=null;
+function noteRevert(p){
+  if(!p) return;
+  const key=p.d+"|"+p.cid;
+  const rec=Object.assign({}, recOf(p.cid,p.d), {note:p.before});
+  S.recs[key]=rec;
+  noteBase={key:key, note:p.before};
+  if(S.sel!==p.cid || S.date!==p.d) return;
+  const ta=document.getElementById("note");
+  if(ta){ ta.value = p.before; const n2=document.getElementById("notecount"); if(n2) n2.textContent = ta.value.length+"/300"; }
+  const c=S.children.find(x=>x.id===p.cid);
+  const b=document.getElementById("bub"); if(b&&c) b.textContent = reportText(c,p.d,rec);
+  const link=document.getElementById("sendReport"); if(link&&c) link.href = waLink(c.phone, reportText(c,p.d,rec));
+}
 function setNote(v){
   const c = S.children.find(x=>x.id===S.sel); if(!c) return;
-  const cid=c.id, d=S.date;
+  const cid=c.id, d=S.date, key=d+"|"+cid;
+  if(!noteBase || noteBase.key!==key) noteBase={key:key, note:(recOf(cid,d).note||"")};
   const rec = Object.assign({}, recOf(cid,d), {note:v});
-  S.recs[d+"|"+cid]=rec;
+  S.recs[key]=rec;
   const b=document.getElementById("bub"); if(b) b.textContent = reportText(c,d,rec);
   const link=document.getElementById("sendReport"); if(link) link.href = waLink(c.phone, reportText(c,d,rec));
   const nc=document.getElementById("notecount"); if(nc) nc.textContent = v.length+"/300";
-  notePending={cid:cid, d:d, v:v};
+  notePending={cid:cid, d:d, v:v, before:noteBase.note};
   clearTimeout(noteTimer);
   noteTimer=setTimeout(async ()=>{
     const p=notePending; notePending=null; noteTimer=null;
     if(!p) return;
     const ok = await saveRecAt(p.cid,p.d,{note:p.v});
-    if(!ok){ const ta=document.getElementById("note"); if(ta && S.sel===p.cid && S.date===p.d){ ta.value = recOf(p.cid,p.d).note||""; const n2=document.getElementById("notecount"); if(n2) n2.textContent = ta.value.length+"/300"; } }
+    if(ok) noteBase={key:p.d+"|"+p.cid, note:p.v};
+    else noteRevert(p);
   }, 700);
 }
 function flushNote(){
@@ -770,7 +785,8 @@ function flushNote(){
   clearTimeout(noteTimer); noteTimer=null;
   const p=notePending; notePending=null;
   if(p) saveRecAt(p.cid,p.d,{note:p.v}).then(ok=>{
-    if(!ok){ const ta=document.getElementById("note"); if(ta && S.sel===p.cid && S.date===p.d){ ta.value = recOf(p.cid,p.d).note||""; const n2=document.getElementById("notecount"); if(n2) n2.textContent = ta.value.length+"/300"; } }
+    if(ok) noteBase={key:p.d+"|"+p.cid, note:p.v};
+    else noteRevert(p);
   });
 }
 window.addEventListener("pagehide", flushNote);
