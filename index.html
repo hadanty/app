@@ -107,6 +107,22 @@ textarea,input,select{font-family:inherit}
 .st{display:inline-block;font-size:9.5px;font-weight:700;border-radius:99px;padding:2px 7px;margin-top:3px;border:0;font-family:inherit;cursor:pointer}
 .st.ok{background:var(--green-soft);color:var(--green-d)}
 .st.late{background:var(--amber-soft);color:#A5741C}
+.payact{margin-top:9px}
+.paybtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:42px;border-radius:12px;border:1px solid #CFE6D8;background:#EAF6EE;color:#2F7D52;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.paybtn svg{width:16px;height:16px;flex:0 0 auto}
+.paybtn.on{background:var(--green);border-color:var(--green);color:#fff}
+.payinfo{margin-top:9px;font-size:11.5px;font-weight:800;color:#2F7D52;background:#F4FAF6;border:1px dashed #CFE6D8;border-radius:12px;padding:7px 10px;text-align:center}
+.payinfo b{color:#1F6B45}
+.payrow{display:flex;align-items:center;gap:8px;margin-top:9px}
+.payrow .rbtn{flex:1}
+.ubtn{flex:0 0 auto;height:36px;padding:0 15px;border-radius:12px;border:1px solid #E7DED0;background:#fff;color:#8B6E4E;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.paysum{background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 13px;margin-bottom:12px}
+.paysum .pr{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:3px 0}
+.paysum .pr span{color:#8B978D;font-weight:700}
+.paysum .pr b{color:var(--ink);font-weight:800}
+#payamt{text-align:center;font-size:21px;font-weight:800;letter-spacing:.4px;direction:ltr;padding:13px 10px}
+#payamt::-webkit-outer-spin-button,#payamt::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#payamt{-moz-appearance:textfield;appearance:textfield}
 .remind{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px dashed #F0E2C6}
 .rbtn{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;height:36px;border:0;border-radius:12px;background:#E9F7EE;color:#2F7D52;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}
 .rbtn svg{width:14px;height:14px}
@@ -321,7 +337,8 @@ async function refresh(){
     S.att={}; (d.att||[]).forEach(a=>{ (S.att[a.d]=S.att[a.d]||{})[a.child_id]=a.present; });
     S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]=x.confirmed_at; });
     S.recs={}; (d.recs||[]).forEach(r=>{ S.recs[r.d+"|"+r.child_id]=r; });
-    S.pays={}; (d.pays||[]).forEach(p=>{ S.pays[p.child_id]=p.paid; });
+    const feeOf={}; (S.children||[]).forEach(c=>{ feeOf[c.id]=c.fee||0; });
+    S.pays={}; (d.pays||[]).forEach(p=>{ S.pays[p.child_id] = p.paid ? (p.amount==null ? (feeOf[p.child_id]||0) : p.amount) : (p.amount||0); });
     if(!S.sel || !S.children.some(c=>c.id===S.sel)) S.sel = S.children[0] ? S.children[0].id : null;
     storeSession();
     render();
@@ -712,37 +729,80 @@ function monthShift(n){
   S.month = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
   refresh();
 }
+function collectedOf(c){ return Math.min(c.fee||0, Math.max(0, Number(S.pays[c.id]||0))); }
+function isFullPaid(c){ return (c.fee||0) > 0 ? collectedOf(c) >= (c.fee||0) : !!S.pays[c.id]; }
+const IC_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const IC_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
 function viewPayments(){
   const total = S.children.length;
   const sum = S.children.reduce((a,c)=>a+(c.fee||0),0);
-  const paid = S.children.reduce((a,c)=>a+(S.pays[c.id]?(c.fee||0):0),0);
+  const paid = S.children.reduce((a,c)=>a+collectedOf(c),0);
   const late = sum-paid;
   const pct = sum? Math.round(paid*100/sum):0;
-  const paidCount = S.children.filter(c=>S.pays[c.id]).length;
-  const rows = S.children.slice().sort((a,b)=>(S.pays[a.id]?1:0)-(S.pays[b.id]?1:0)).map(c=>{
-    const p = !!S.pays[c.id];
-    return '<div class="pay '+(p?"":"late")+'"><div class="pmain"><img class="av" src="'+av(c.av)+'">'+
+  const paidCount = S.children.filter(isFullPaid).length;
+  const rowHtml = c=>{
+    const fee = c.fee||0, got = collectedOf(c), full = isFullPaid(c), part = !full && got>0;
+    const wa = '<a class="rbtn" href="'+esc(waLink(c.phone, remindText(c)))+'" target="_blank" rel="noopener">'+I.wa+'تذكير واتساب</a>';
+    const body = full
+      ? '<div class="payact"><button class="paybtn on" onclick="undoPay(\''+c.id+'\')" aria-label="تراجع عن الدفع">'+IC_CHECK+'<span>مدفوع · تراجع</span></button></div>'
+      : part
+      ? '<div class="payinfo"><b>دفع '+fmt(got)+'</b> · باقي '+fmt(Math.max(0,fee-got))+'</div>'+
+        '<div class="payact"><button class="paybtn" onclick="openPayAmount(\''+c.id+'\')" aria-label="إضافة الباقي">'+IC_PLUS+'<span>إضافة الباقي</span></button></div>'+
+        '<div class="payrow">'+wa+'<button class="ubtn" onclick="undoPay(\''+c.id+'\')">تراجع</button></div>'
+      : '<div class="payact"><button class="paybtn" onclick="openPayAmount(\''+c.id+'\')" aria-label="تسجيل الدفع">'+IC_CHECK+'<span>تم الدفع</span></button></div>'+
+        '<div class="remind">'+wa+'</div>';
+    return '<div class="pay '+(full?"":"late")+'"><div class="pmain"><img class="av" src="'+av(c.av)+'">'+
       '<div class="rmeta"><div class="pn" style="font-size:13.5px;font-weight:700">'+esc(c.name)+'</div><div class="rsub" style="font-size:10.5px">أم: '+esc(c.mother)+'</div></div>'+
-      '<div class="amt"><div class="av2">'+fmt(c.fee)+' <span>ج.م</span></div>'+
-      '<button class="st '+(p?"ok":"late")+'" onclick="togglePay(\''+c.id+'\')">'+(p?"مدفوع":"متأخر")+'</button></div></div>'+
-      (p?"":'<div class="remind"><a class="rbtn" href="'+esc(waLink(c.phone, remindText(c)))+'" target="_blank" rel="noopener">'+I.wa+'تذكير واتساب</a></div>')+
-      '</div>';
-  }).join("");
+      '<div class="amt"><div class="av2">'+fmt(c.fee)+' <span>ج.م</span></div></div></div>'+
+      body+'</div>';
+  };
+  const unpaid = S.children.filter(c=>!isFullPaid(c));
+  const paidList = S.children.filter(isFullPaid);
+  const group = (t,n,arr)=> '<div class="sec"><div class="t">'+t+'</div><div class="n">'+n+'</div></div>'+
+    '<div class="list">'+arr.map(rowHtml).join("")+'</div>';
   return header("المدفوعات", arMonth(S.month)+' · '+total+' طفل',
       '<div class="mnav"><button onclick="monthShift(-1)" aria-label="الشهر السابق">›</button><button onclick="monthShift(1)" aria-label="الشهر الجاي">‹</button></div>')+
     '<div class="card sum"><div class="r2"><div class="col"><div class="cl">اتحصّل</div><div class="cv g">'+fmt(paid)+' <span>ج.م</span></div></div><div class="vdiv"></div><div class="col l"><div class="cl">متأخر</div><div class="cv a">'+fmt(late)+' <span>ج.م</span></div></div></div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="foot">'+paidCount+' مدفوع · '+(total-paidCount)+' متأخر · الإجمالي '+fmt(sum)+' ج.م</div></div>'+
-    '<div class="sec"><div class="t">كل الأطفال</div><div class="n">'+total+'</div></div>'+
-    '<div class="list">'+rows+'</div>'+
-    '<div class="hintline">دوسي على «مدفوع / متأخر» عشان تغيّري الحالة.</div>';
+    (unpaid.length? group("لسه ما دفعوش", unpaid.length, unpaid) : '')+
+    (paidList.length? group("دفعوا", paidList.length, paidList) : '')+
+    '<div class="hintline">دوسي على «تم الدفع» أول ما تحصّلي، ولو حصلت غلطة دوسي على «تراجع» وترجع زي ما كانت.</div>';
 }
 function remindText(c){
-  return "أهلاً ماما "+c.mother+"، فاتورة "+arMonth(S.month)+" لـ"+c.name+" لسه متأخرة: "+fmt(c.fee)+" ج.م.\nلو حابة أي مساعدة قولّلي. — "+S.nursery.name;
+  const due = Math.max(0, (c.fee||0) - collectedOf(c));
+  return "أهلاً ماما "+c.mother+"، فاتورة "+arMonth(S.month)+" لـ"+c.name+" لسه متأخرة: "+fmt(due)+" ج.م.\nلو حابة أي مساعدة قولّلي. — "+S.nursery.name;
 }
-async function togglePay(cid){
-  const next = !S.pays[cid];
+function openPayAmount(cid){
+  const c = S.children.find(x=>x.id===cid); if(!c) return;
+  const fee = c.fee||0, got = collectedOf(c), rest = Math.max(0, fee-got);
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<h3>تحصيل من '+esc(c.name)+'</h3>'+
+    '<div class="paysum">'+
+      '<div class="pr"><span>المطلوب</span><b>'+fmt(fee)+' ج.م</b></div>'+
+      (got>0?'<div class="pr"><span>اتدفع قبل كده</span><b>'+fmt(got)+' ج.م</b></div>':'')+
+      (got>0?'<div class="pr"><span>الباقي</span><b>'+fmt(rest)+' ج.م</b></div>':'')+
+    '</div>'+
+    '<div class="frow"><span class="lbl">المبلغ اللي اتحصّل دلوقتي</span><input class="field" id="payamt" type="number" inputmode="numeric" min="0" max="'+rest+'" value="'+rest+'"></div>'+
+    '<div class="f2" style="margin-top:8px"><button class="btn full" style="height:46px" onclick="confirmPayAmount(\''+cid+'\')">تأكيد</button>'+
+    '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
+    '</div></div>';
+  setTimeout(()=>{ const i=el("payamt"); if(i){ i.focus(); const v=i.value; i.value=""; i.value=v; } },80);
+}
+async function confirmPayAmount(cid){
+  const c = S.children.find(x=>x.id===cid); if(!c) return;
+  const inp = el("payamt"); if(!inp) return;
+  const fee = c.fee||0, got = collectedOf(c);
+  const add = Math.round(Number(inp.value||0));
+  if(!isFinite(add) || add<0){ toast("اكتبي مبلغ صحيح"); return; }
+  const next = Math.min(fee, got+add);
+  closeSheet();
   S.pays[cid]=next; render();
-  try{ await authed("api_pay_set",{p_child_id:cid, p_month:S.month, p_paid:next}); }
+  try{ await authed("api_pay_amount",{p_child_id:cid, p_month:S.month, p_amount:next}); }
+  catch(e){ handleErr(e); }
+}
+async function undoPay(cid){
+  S.pays[cid]=0; render();
+  try{ await authed("api_pay_amount",{p_child_id:cid, p_month:S.month, p_amount:0}); }
   catch(e){ handleErr(e); }
 }
 
