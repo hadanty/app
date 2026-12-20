@@ -15,8 +15,9 @@
 html,body{margin:0;padding:0;background:#EFE9DF}
 body{font-family:'Cairo',sans-serif;color:var(--ink)}
 .app{width:100%;max-width:430px;min-width:0;margin:0 auto;height:100dvh;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:clip;box-shadow:0 0 50px rgba(90,70,40,.1);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.app:before{content:"";position:absolute;top:-90px;right:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FBE6D3,rgba(251,230,211,0));pointer-events:none}
-.app:after{content:"";position:absolute;top:-40px;left:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 60% 40%,#E3F0E4,rgba(227,240,228,0));pointer-events:none}
+.deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.deco:before{content:"";position:absolute;top:-90px;right:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#FBE6D3,rgba(251,230,211,0))}
+.deco:after{content:"";position:absolute;top:-40px;left:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 60% 40%,#E3F0E4,rgba(227,240,228,0))}
 main{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:6px 16px 18px;position:relative;z-index:2}
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0 10px}
 .h1{font-size:24px;font-weight:800;letter-spacing:-.3px;line-height:1.15}
@@ -206,6 +207,7 @@ html,body{overflow-x:hidden;width:100%;max-width:100%;position:relative;overscro
 </head>
 <body>
 <div class="app">
+  <div class="deco"></div>
   <main id="view"></main>
   <nav class="tabs" id="tabs"></nav>
 </div>
