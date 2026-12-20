@@ -261,7 +261,7 @@ const S = {
 /* ---------- tiny helpers ---------- */
 function el(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
-function safePhoto(u){ return (typeof u==="string" && /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : ""; }
+function safePhoto(u){ return (typeof u==="string" && /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : ""; }
 function toast(msg){ const r=el("toastRoot"); r.innerHTML='<div class="toast">'+esc(msg)+'</div>'; clearTimeout(window.__tt); window.__tt=setTimeout(()=>{r.innerHTML="";},2600); }
 function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function todayISO(){ return isoOf(new Date()); }
