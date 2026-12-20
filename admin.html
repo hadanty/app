@@ -350,6 +350,42 @@ async function doChangePw(){
   }catch(e){ err.textContent="مش قادر أغيّر دلوقتي — جرّب تاني"; }
 }
 
+async function openPurge(nurseryId, nurseryName){
+  clearResult();
+  let kids = [];
+  try{
+    const r = await rpc("api_admin_children",{p_token:A.token,p_nursery_id:nurseryId});
+    if(!r||!r.ok){ toast("مش قادر أجيب أطفال الحضانة"); return; }
+    kids = r.children||[];
+  }catch(e){ toast("مشكلة في الاتصال"); return; }
+  const rows = kids.length ? kids.map(function(k){
+    return '<div class="card" style="padding:10px 12px;margin-bottom:8px;display:flex;align-items:center;gap:8px">'+
+      '<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">'+esc(k.name)+(k.deleted?' <span class="chip warn">محذوف</span>':'')+'</div>'+
+      '<div class="rsub" style="margin-top:2px">'+esc(k.mother||"")+'</div></div>'+
+      '<button class="btn sm ghost" style="color:#B4553F" data-purge="'+esc(k.id)+'" data-name="'+esc(k.name)+'">مسح نهائي</button></div>';
+  }).join("") : '<div class="empty">مفيش أطفال في الحضانة دي.</div>';
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<h3>مسح نهائي — '+esc(nurseryName)+'</h3>'+
+    '<div class="hintline" style="text-align:right;margin:0 0 10px">المسح النهائي بيشيل الطفل وكل حضوره وتقاريره ومدفوعاته من قاعدة البيانات، ومش بيرجع. استخدميه لما أم تطلب مسح بيانات طفلها.</div>'+
+    rows+
+    '<div class="f2" style="margin-top:6px"><button class="btn ghost full" style="height:44px" onclick="closeSheet()">إغلاق</button></div>'+
+    '</div></div>';
+  el("sheetRoot").querySelectorAll("[data-purge]").forEach(function(b){
+    b.addEventListener("click", async function(){
+      const cid = b.getAttribute("data-purge"), cname = b.getAttribute("data-name");
+      if(!confirm("مسح نهائي لـ«"+cname+"»؟ هيتمسح الطفل وكل حضوره وتقاريره ومدفوعاته، ومش هيرجع تاني.")) return;
+      try{
+        const r = await rpc("api_admin_purge_child",{p_token:A.token,p_child_id:cid});
+        if(!r||!r.ok){ toast("مش قادر أمسح — جرّب تاني"); return; }
+        showResult('<div style="font-weight:800;margin-bottom:6px">اتمسح نهائي «'+esc(cname)+'»</div>'+
+          '<div class="rsub">حضور: '+r.removed.attendance+' · تقارير: '+r.removed.day_records+' · مدفوعات: '+r.removed.payments+'</div>', nurseryName);
+        closeSheet();
+        await load();
+      }catch(e){ toast("مشكلة في الاتصال"); }
+    });
+  });
+}
+
 function renderList(){
   document.body.classList.remove("logged-out");
   const n = A.list.length;
@@ -371,6 +407,7 @@ function renderList(){
         '<div class="admbtns">'+
           '<button class="btn sm ghost" data-act="staff" data-id="'+esc(nur.id)+'">+ موظفة تانية</button>'+
           '<button class="btn sm ghost" data-act="pw" data-id="'+esc(nur.id)+'">كلمة سر جديدة</button>'+
+          '<button class="btn sm ghost" data-act="purge" data-id="'+esc(nur.id)+'">مسح نهائي</button>'+
           (nur.active
             ? '<button class="btn sm ghost" style="color:#B4553F" data-act="off" data-id="'+esc(nur.id)+'">إيقاف</button>'
             : '<button class="btn sm ghost" style="color:#3B7355" data-act="on" data-id="'+esc(nur.id)+'">تشغيل</button>')+
@@ -385,6 +422,7 @@ function renderList(){
       const act=b.getAttribute("data-act");
       if(act==="staff") addStaff(id, nur.name||"");
       else if(act==="pw") resetPw(id);
+      else if(act==="purge") openPurge(id, nur.name||"");
       else if(act==="off") setActive(id, false, nur.name||"");
       else if(act==="on") setActive(id, true, nur.name||"");
     });
@@ -451,13 +489,14 @@ function addStaff(id, name){
   clearResult();
   const u = prompt("اسم المستخدم للموظفة التانية («"+name+"»):");
   if(!u) return;
+  const uname = u.trim().toLowerCase().replace(/\s+/g,"");
   const p = prompt("كلمة السر (8 حروف على الأقل، فيهم حرف ورقم):", genPw(9));
   if(!p) return;
-  rpc("api_admin_add_staff",{p_token:A.token,p_nursery_id:id,p_username:u.trim().toLowerCase(),p_password:p})
+  rpc("api_admin_add_staff",{p_token:A.token,p_nursery_id:id,p_username:uname,p_password:p})
    .then(r=>{
      if(!r||!r.ok){ toast(r&&r.error==="username_taken"?"اسم المستخدم مستخدم":(r&&r.error==="weak"?"كلمة السر لازم 8 حروف على الأقل وفيهم حرف ورقم":"مش قادر أضيف")); return; }
      showResult('<div style="font-weight:800;margin-bottom:6px">اتضافت موظفة لـ«'+esc(name)+'»</div>'+
-       '<div class="cred"><span>اسم المستخدم</span><b dir="ltr">'+esc(u)+'</b></div>'+
+       '<div class="cred"><span>اسم المستخدم</span><b dir="ltr">'+esc(uname)+'</b></div>'+
        '<div class="cred"><span>كلمة السر</span><b dir="ltr">'+esc(p)+'</b></div>', name);
      load();
    })

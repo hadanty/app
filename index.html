@@ -261,6 +261,28 @@ const S = {
 /* ---------- tiny helpers ---------- */
 function el(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m])); }
+function normPhone(v){
+  let s = String(v==null?"":v).replace(/[\u0660-\u0669\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) & 0xf));
+  const plus = s.trim().charAt(0) === "+";
+  s = s.replace(/[^0-9+]/g, "").replace(/\+/g, "");
+  return (plus ? "+" : "") + s;
+}
+function saveErrText(code){
+  switch(code){
+    case "too_long": return "الاسم أو اسم الأم أو الحساسية أطول من المسموح";
+    case "bad_phone": return "رقم الواتساب مش مظبوط — اكتبيه أرقام بس";
+    case "note_too_long": return "الملاحظة أطول من 300 حرف";
+    case "photo_too_big": return "الصورة كبيرة — جرّبي صورة أصغر";
+    case "bad_photo": return "الصورة مش من نوع مدعوم";
+    case "bad_age": return "السن لازم من 1 لـ 9";
+    case "bad_fee": return "المصروف مش مظبوط";
+    case "bad_amount": return "المبلغ أكبر من المطلوب";
+    case "bad_month": return "الشهر مش مظبوط";
+    case "locked": return "اليوم مقفول — دوسي «تعديل الحضور»";
+    case "missing": return "فيه بيانات ناقصة";
+    default: return "مش قادر أحفظ — جرّبي تاني";
+  }
+}
 function safePhoto(u){ return (typeof u==="string" && /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : ""; }
 function toast(msg){ const r=el("toastRoot"); r.innerHTML='<div class="toast">'+esc(msg)+'</div>'; clearTimeout(window.__tt); window.__tt=setTimeout(()=>{r.innerHTML="";},2600); }
 function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -506,11 +528,11 @@ function editChild(id){
   const f=(k,v,opt)=>'<div class="frow"><span class="lbl">'+k+'</span><input class="field" id="f_'+v[0]+'" value="'+esc(v[1])+'" '+(v[2]||"")+'></div>';
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>'+(id?"تعديل بيانات "+esc(c.name):"إضافة طفل جديد")+'</h3>'+
-    f("اسم الطفل",["name",c.name,'autocomplete="off"'])+
+    f("اسم الطفل",["name",c.name,'autocomplete="off" maxlength="80"'])+
     f("السن",["age",c.age,'type="number" inputmode="numeric" min="1" max="9"'])+
-    f("اسم الأم",["mother",c.mother])+
-    f("رقم واتساب الأم",["phone",c.phone,'type="tel" inputmode="tel" placeholder="01xxxxxxxxx"'])+
-    f("حساسية أو ملاحظة صحية",["allergy",c.allergy,'placeholder="اختياري"'])+
+    f("اسم الأم",["mother",c.mother,'maxlength="80"'])+
+    f("رقم واتساب الأم",["phone",c.phone,'type="tel" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx"'])+
+    f("حساسية أو ملاحظة صحية",["allergy",c.allergy,'maxlength="300" placeholder="اختياري"'])+
     f("المصروف الشهري (ج.م)",["fee",c.fee,'type="number" inputmode="numeric"'])+
     '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="saveChild('+(id?"'"+c.id+"'":"null")+')">حفظ</button>'+
     '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
@@ -521,13 +543,14 @@ function closeSheet(){ el("sheetRoot").innerHTML=""; }
 
 async function saveChild(id){
   const g=k=> el("f_"+k) ? el("f_"+k).value.trim() : "";
-  const name=g("name"), mother=g("mother"), phone=g("phone");
+  const name=g("name"), mother=g("mother"), phone=normPhone(g("phone"));
+  const pf = el("f_phone"); if(pf) pf.value = phone;
   if(!name||!mother||!phone){ toast("الاسم واسم الأم والرقم لازم"); return; }
   const age=Math.max(1,Math.min(9,parseInt(g("age"))||3));
   const fee=Math.max(0,parseInt(g("fee"))||0);
   try{
     const r = await authed("api_child_save",{p_id:id||null,p_name:name,p_age:age,p_mother:mother,p_phone:phone,p_allergy:g("allergy"),p_fee:fee,p_av:(id?0:(1+Math.floor(Math.random()*22)))});
-    if(!r || !r.ok){ toast("مش قادر أحفظ — جرّبي تاني"); return; }
+    if(!r || !r.ok){ toast(saveErrText(r && r.error)); return; }
     closeSheet();
     await refresh();
     toast(id?"اتحفظت التعديلات":"اتضاف الطفل");
@@ -668,8 +691,8 @@ function viewDay(){
         : (rec.has_photo
           ? '<div style="position:relative;flex:0 0 60px"><div class="thumb" style="background:#EFE7DA"></div></div>'
           : '<label class="photo-add">'+I.cam+'<span>صورة</span><input type="file" accept="image/*" style="display:none" onchange="onDayPhoto(this)"></label>'))+
-      '<div style="flex:1;min-width:0"><span class="lbl">ملاحظة للأم</span>'+
-      '<textarea class="field" id="note" rows="2" style="font-size:12.5px;padding:9px 11px" placeholder="اكتبي أي حاجة حصلت النهارده…" oninput="setNote(this.value)">'+esc(rec.note)+'</textarea></div>'+
+      '<div style="flex:1;min-width:0"><span class="lbl">ملاحظة للأم</span><span class="lbl" id="notecount" style="float:left;font-weight:600">'+String((rec.note||"").length)+'/300</span>'+
+      '<textarea class="field" id="note" rows="2" maxlength="300" style="font-size:12.5px;padding:9px 11px" placeholder="اكتبي أي حاجة حصلت النهارده…" oninput="setNote(this.value)">'+esc(rec.note)+'</textarea></div>'+
     '</div>'+
     '<div class="card" style="overflow:hidden;margin-top:10px"><div class="wahead"><div class="wic">'+I.wa+'</div>هيتبعت على '+esc(c.phone)+'<span class="tag">واتساب</span></div>'+
       '<div class="bubble" id="bub" style="margin:0 10px 9px">'+esc(reportText(c,S.date,rec))+'</div></div>'+
@@ -704,7 +727,7 @@ async function saveRecAt(cid,d,patch){
   S.recs[key]=rec;
   try{
     const r = await authed("api_day_save",{p_child_id:cid, p_d:d, p_eat:!!rec.eat, p_sleep:!!rec.sleep, p_toilet:!!rec.toilet, p_note:rec.note||"", p_photo:rec.photo||""});
-    if(!r || !r.ok){ S.recs[key]=prev; toast("مش قادر أحفظ — جرّبي تاني"); return false; }
+    if(!r || !r.ok){ S.recs[key]=prev; toast(saveErrText(r && r.error)); return false; }
     return true;
   }catch(e){ S.recs[key]=prev; handleErr(e); return false; }
 }
@@ -732,15 +755,23 @@ function setNote(v){
   S.recs[d+"|"+cid]=rec;
   const b=document.getElementById("bub"); if(b) b.textContent = reportText(c,d,rec);
   const link=document.getElementById("sendReport"); if(link) link.href = waLink(c.phone, reportText(c,d,rec));
+  const nc=document.getElementById("notecount"); if(nc) nc.textContent = v.length+"/300";
   notePending={cid:cid, d:d, v:v};
   clearTimeout(noteTimer);
-  noteTimer=setTimeout(()=>{ const p=notePending; notePending=null; noteTimer=null; if(p) saveRecAt(p.cid,p.d,{note:p.v}); }, 700);
+  noteTimer=setTimeout(async ()=>{
+    const p=notePending; notePending=null; noteTimer=null;
+    if(!p) return;
+    const ok = await saveRecAt(p.cid,p.d,{note:p.v});
+    if(!ok){ const ta=document.getElementById("note"); if(ta && S.sel===p.cid && S.date===p.d){ ta.value = recOf(p.cid,p.d).note||""; const n2=document.getElementById("notecount"); if(n2) n2.textContent = ta.value.length+"/300"; } }
+  }, 700);
 }
 function flushNote(){
   if(!noteTimer) return;
   clearTimeout(noteTimer); noteTimer=null;
   const p=notePending; notePending=null;
-  if(p) saveRecAt(p.cid,p.d,{note:p.v});
+  if(p) saveRecAt(p.cid,p.d,{note:p.v}).then(ok=>{
+    if(!ok){ const ta=document.getElementById("note"); if(ta && S.sel===p.cid && S.date===p.d){ ta.value = recOf(p.cid,p.d).note||""; const n2=document.getElementById("notecount"); if(n2) n2.textContent = ta.value.length+"/300"; } }
+  });
 }
 window.addEventListener("pagehide", flushNote);
 document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="hidden") flushNote(); });
@@ -899,7 +930,7 @@ async function confirmPayAmount(cid){
   S.pays[cid]=next; render();
   try{
     const r = await authed("api_pay_amount",{p_child_id:cid, p_month:S.month, p_amount:next});
-    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast("مش قادر أحفظ — جرّبي تاني"); }
+    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast(saveErrText(r && r.error)); }
   }
   catch(e){ S.pays[cid]=prev; render(); handleErr(e); }
 }
@@ -910,7 +941,7 @@ async function undoPay(cid){
   S.pays[cid]=0; render();
   try{
     const r = await authed("api_pay_amount",{p_child_id:cid, p_month:S.month, p_amount:0});
-    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast("مش قادر أحفظ — جرّبي تاني"); }
+    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast(saveErrText(r && r.error)); }
   }
   catch(e){ S.pays[cid]=prev; render(); handleErr(e); }
 }
