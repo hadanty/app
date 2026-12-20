@@ -520,15 +520,21 @@ function openReset(nurseryId){
   const users=(nur.users||[]);
   if(!users.length){ toast("مفيش حساب للحضانة دي"); return; }
   const pw=genPw(9);
-  const opts=users.map(u=>'<option value="'+esc(u.username)+'">'+esc(u.username)+'</option>').join("");
+  const opts='<option value="">اختاري الحساب</option>'+users.map(u=>'<option value="'+esc(u.username)+'">'+esc(u.username)+'</option>').join("");
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>كلمة سر جديدة — '+esc(nur.name||"")+'</h3>'+
     '<div class="frow"><span class="lbl">الحساب</span><select class="field" id="rs_u">'+opts+'</select></div>'+
     '<div class="frow"><span class="lbl">كلمة السر الجديدة</span><input class="field" id="rs_p" dir="ltr" value="'+esc(pw)+'"></div>'+
     '<div class="hintline" style="text-align:right;margin:0 0 10px">أي جهاز داخل بالحساب ده لازم يسجّل دخول تاني، وهيسألها تغيّر كلمة السر أول دخول.</div>'+
-    '<div class="f2"><button class="btn ghost full" style="height:46px" onclick="closeSheet()">إلغاء</button><button class="btn full" style="height:46px" id="rs_go">تغيير</button></div>'+
+    '<div class="f2"><button class="btn ghost full" style="height:46px" onclick="closeSheet()">إلغاء</button><button class="btn full" style="height:46px" id="rs_go" disabled>تغيير</button></div>'+
     '</div></div>';
-  el("rs_go").addEventListener("click", async function(){
+  const rsSel=el("rs_u"), rsGo=el("rs_go");
+  rsSel.addEventListener("change", function(){
+    const u=users.find(x=>x.username===rsSel.value);
+    rsGo.disabled = !u;
+    rsGo.textContent = u ? "تغيير كلمة سر «"+u.username+"»" : "تغيير";
+  });
+  rsGo.addEventListener("click", async function(){
     const uname=el("rs_u").value;
     const target=users.find(u=>u.username===uname);
     const p=(el("rs_p").value||"").trim();

@@ -364,10 +364,15 @@ async function refresh(){
     S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]=x.confirmed_at; });
     S.recs={}; (d.recs||[]).forEach(r=>{ r.photo=safePhoto(r.photo); r.has_photo=!!(r.has_photo||r.photo); S.recs[r.d+"|"+r.child_id]=r; });
     const feeMap={}; (S.children||[]).forEach(c=>{ feeMap[c.id]=c.fee||0; });
+    S.fees={};
+    try{
+      const f = await authed("api_fees", {p_month:S.month});
+      ((f&&f.fees)||[]).forEach(x=>{ S.fees[x.child_id]=x.fee; });
+    }catch(e){}
     S.pays={}; S.snap={};
     (d.pays||[]).forEach(p=>{ if(p.fee_snapshot!=null) S.snap[p.child_id]=p.fee_snapshot; });
     (d.pays||[]).forEach(p=>{
-      const base = (p.fee_snapshot!=null ? p.fee_snapshot : (feeMap[p.child_id]||0));
+      const base = (S.fees[p.child_id]!=null ? S.fees[p.child_id] : (p.fee_snapshot!=null ? p.fee_snapshot : (feeMap[p.child_id]||0)));
       S.pays[p.child_id] = p.paid ? (p.amount==null ? base : p.amount) : (p.amount||0);
     });
     if(S.user && S.user.must_change){ renderChangePw(true); return; }
@@ -886,7 +891,7 @@ function monthShift(n){
   S.month = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
   refresh();
 }
-function feeOf(c){ const s=(S.snap||{})[c.id]; return (s==null ? (c.fee||0) : s); }
+function feeOf(c){ const m=(S.fees||{})[c.id]; if(m!=null) return m; const s=(S.snap||{})[c.id]; return (s==null ? (c.fee||0) : s); }
 function collectedOf(c){ return Math.min(feeOf(c), Math.max(0, Number(S.pays[c.id]||0))); }
 function isFullPaid(c){ const f=feeOf(c); if(!(f>0)) return false; return collectedOf(c) >= f; }
 const IC_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
