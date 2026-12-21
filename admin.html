@@ -396,7 +396,8 @@ function renderList(){
         '<button class="btn sm ghost" onclick="logout()">خروج</button></div></div>'+
     '<div id="result"></div>'+
     '<div class="list">'+(n? A.list.map(nur=>{
-      const users = (nur.users||[]).map(u=>esc(u.username)).join(" · ");
+      const ulist = (nur.users||[]);
+      const users = ulist.length ? ulist.map(u=>esc(u.username)).join(" · ") : '<span class="chip warn">لسه ما دخلتش</span>';
       return '<div class="card" style="padding:11px 12px">'+
         '<div style="display:flex;align-items:center;gap:8px">'+
           '<div style="flex:1;min-width:0"><div style="font-size:14.5px;font-weight:800">'+esc(nur.name)+'</div>'+
@@ -405,8 +406,10 @@ function renderList(){
         '</div>'+
         '<div class="admrow"><span><b>'+nur.children+'</b> طفل</span><span>آخر دخول: '+fmtDate(nur.last_active)+'</span></div>'+
         '<div class="admbtns">'+
+          (ulist.length
+            ? '<button class="btn sm ghost" data-act="pw" data-id="'+esc(nur.id)+'" data-uid="'+esc(ulist[0].id)+'">إعادة تعيين كلمة السر</button>'
+            : '<button class="btn sm" data-act="claim" data-id="'+esc(nur.id)+'">رابط تدخل بيه</button>')+
           '<button class="btn sm ghost" data-act="staff" data-id="'+esc(nur.id)+'">+ موظفة تانية</button>'+
-          '<button class="btn sm ghost" data-act="pw" data-id="'+esc(nur.id)+'">كلمة سر جديدة</button>'+
           '<button class="btn sm ghost" data-act="purge" data-id="'+esc(nur.id)+'">مسح طفل نهائي</button>'+
           '<button class="btn sm ghost" style="color:#B4553F" data-act="del" data-id="'+esc(nur.id)+'">مسح الحضانة نهائي</button>'+
           (nur.active
@@ -415,7 +418,7 @@ function renderList(){
         '</div>'+
       '</div>';
     }).join("") : '<div class="empty">لسه مفيش حضانات. دوس «حضانة جديدة».</div>')+'</div>'+
-    '<div class="hintline">«مسح طفل نهائي» بيمسح طفل واحد وبياناته من غير رجوع. «مسح الحضانة نهائي» بيمسح الحضانة كلها — ومسموح بس لو مفيش أطفال ولا مدفوعات.</div>'+
+    '<div class="hintline">«رابط تدخل بيه» بتبعته للحضانة، وهي تختار اسمها المستخدم وكلمة السر بنفسها. «مسح طفل نهائي» بيمسح طفل واحد وبياناته. «مسح الحضانة نهائي» بيمسح كل حاجة تخصها — مش ممكن الرجوع فيه.</div>'+
     '<div class="hintline">الحضانة الموقوفة مش هتقدر تدخل، وبياناتها بتفضل محفوظة.</div>';
   el("view").querySelectorAll("[data-act]").forEach(b=>{
     b.addEventListener("click", ()=>{
@@ -423,8 +426,9 @@ function renderList(){
       const nur=A.list.find(x=>x.id===id)||{};
       const act=b.getAttribute("data-act");
       if(act==="staff") openStaff(id, nur.name||"");
-      else if(act==="pw") openReset(id);
-      else if(act==="del") openDeleteNursery(id, nur.name||"", (nur.users&&nur.users[0]?nur.users[0].username:""));
+      else if(act==="pw") openResetPw(id, b.getAttribute("data-uid"), nur.name||"");
+      else if(act==="claim") openClaim(id, nur.name||"");
+      else if(act==="del") openPurgeDialog(id, nur.name||"");
       else if(act==="purge") openPurge(id, nur.name||"");
       else if(act==="off") setActive(id, false, nur.name||"");
       else if(act==="on") setActive(id, true, nur.name||"");
@@ -443,40 +447,147 @@ function renderResult(){
 function clearResult(){ A.result=null; A.resultName=""; renderResult(); }
 
 function openCreate(){
-  clearResult();
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>حضانة جديدة</h3>'+
-    '<div class="frow"><span class="lbl">اسم الحضانة</span><input class="field" id="c_name" placeholder="مثال: حضانة الفراشات"></div>'+
-    '<div class="frow"><span class="lbl">اسم المستخدم</span><input class="field" id="c_user" autocapitalize="none" spellcheck="false" placeholder="مثال: farashat"></div>'+
-    '<div class="frow"><span class="lbl">كلمة السر</span>'+
-      '<div style="display:flex;gap:8px"><input class="field" id="c_pass" value="'+genPw(9)+'">'+
-      '<button class="btn ghost" style="flex:0 0 auto" onclick="document.getElementById(\'c_pass\').value=genPw(9)">جديدة</button></div></div>'+
-    '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="createNursery()">إنشاء الحساب</button>'+
+    '<div class="frow"><span class="lbl">اسم الحضانة</span><input class="field" id="c_name" placeholder="مثال: حضانة النور"></div>'+
+    '<div class="hintline" style="text-align:right;margin-top:6px">بالاسم بس. مفيش باسورد هنا — الحضانة هي اللي تختار اسم المستخدم وكلمة السر من اللينك اللي هتبعتهولها.</div>'+
+    '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="createNursery()">إنشاء</button>'+
     '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
-    '<div class="hintline" style="text-align:right">بعد الإنشاء هتلاقي اسم المستخدم وكلمة السر جاهزين تنقلهم للحضانة.</div>'+
     '</div></div>';
 }
-function closeSheet(){ el("sheetRoot").innerHTML=""; }
 
 async function createNursery(){
   const name=(el("c_name").value||"").trim();
-  const user=(el("c_user").value||"").trim().toLowerCase().replace(/\s+/g,"");
-  const pass=el("c_pass").value||"";
-  if(!name||!user||pass.length<8||!/[A-Za-z]/.test(pass)||!/[0-9]/.test(pass)){ toast("لازم اسم الحضانة واسم مستخدم وكلمة سر 8 حروف على الأقل وفيهم حرف ورقم"); return; }
+  if(name.length<2){ toast("اكتب اسم الحضانة"); return; }
   try{
-    const r = await rpc("api_admin_create_nursery",{p_token:A.token,p_name:name,p_username:user,p_password:pass});
-    if(!r||!r.ok){
-      toast(r && r.error==="username_taken" ? "اسم المستخدم ده مستخدم قبل كده" : (r && r.error==="weak" ? "كلمة السر لازم 8 حروف على الأقل وفيهم حرف ورقم" : "مش قادر أنشئ الحساب"));
-      return;
-    }
-    closeSheet();
-    showResult('<div style="font-weight:800;margin-bottom:6px">اتعمل حساب «'+esc(name)+'»</div>'+
-      '<div class="cred"><span>اسم المستخدم</span><b dir="ltr">'+esc(user)+'</b></div>'+
-      '<div class="cred"><span>كلمة السر</span><b dir="ltr">'+esc(pass)+'</b></div>'+
-      '<div class="hintline" style="text-align:right">انسخهم وابعتهم للحضانة، وهيدخلوا بيهم من أي موبايل.</div>', name);
+    const r = await rpc("api_admin_nursery_new",{p_token:A.token,p_name:name});
+    if(!r||!r.ok){ toast(r&&r.error==="too_long"?"الاسم طويل":"مش قادر أنشئ الحضانة"); return; }
     await load();
-  }catch(e){ toast("مشكلة في الاتصال"); }
+    openClaim(r.id, r.name);
+  }catch(e){ toast("مش قادر أنشئ الحضانة"); }
 }
+
+function claimUrlFor(tok){ return "https://hadanty.github.io/app/#claim="+tok; }
+function claimMessage(name, url){
+  return "أهلاً، ده لينك حساب حضانة "+name+" على حضانتي:\n"+url+"\n\nافتحيه واختاري اسم المستخدم وكلمة السر اللي تحبيها. اللينك بيشتغل مرة واحدة ولمدة 24 ساعة، وبعد كده الدخول من hadanty.github.io/app";
+}
+async function openClaim(nurId, nurName){
+  let r=null;
+  try{ r = await rpc("api_admin_claim_new",{p_token:A.token,p_nursery_id:nurId}); }catch(e){ r=null; }
+  if(!r||!r.ok){
+    toast(r&&r.error==="already_claimed" ? "الحضانة دي دخلت خلاص — استخدمي «إعادة تعيين كلمة السر»" : "مش قادر أعمل لينك دلوقتي");
+    return;
+  }
+  A.claimUrl = claimUrlFor(r.token);
+  A.claimNur = nurId;
+  A.claimName = nurName || r.name || "";
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<h3>رابط دخول '+esc(A.claimName)+'</h3>'+
+    '<div class="cred" style="direction:ltr;word-break:break-all;font-size:11px">'+esc(A.claimUrl)+'</div>'+
+    '<div class="f2" style="margin-top:10px">'+
+      '<button class="btn ghost" style="height:44px" onclick="copyClaim()">نسخ</button>'+
+      '<button class="btn full" style="height:44px" onclick="waClaim()">واتساب</button></div>'+
+    '<div class="hintline" style="text-align:right;margin-top:8px">صالح 24 ساعة ولمرة واحدة. الحضانة تفتحه وتختار اسمها المستخدم وكلمة السر، وبعدها تدخل على طول.</div>'+
+    '<div class="f2" style="margin-top:10px">'+
+      '<button class="btn ghost" style="height:40px" onclick="revokeClaim()">إلغاء اللينك</button>'+
+      '<button class="btn ghost" style="height:40px" onclick="openClaim(\''+nurId+'\',\''+esc(A.claimName).replace(/'/g,"")+'\')">لينك جديد</button></div>'+
+    '</div></div>';
+}
+function copyClaim(){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(A.claimUrl); toast("اتنسخ"); return; }
+  }catch(e){}
+  toast("انسخه من فوق");
+}
+function waClaim(){
+  const t = claimMessage(A.claimName, A.claimUrl);
+  window.open("https://wa.me/?text="+encodeURIComponent(t), "_blank", "noopener");
+}
+async function revokeClaim(){
+  if(!confirm("تلغي اللينك؟ اللي معاه مش هيقدر يستخدمه.")) return;
+  try{ await rpc("api_admin_claim_revoke",{p_token:A.token,p_nursery_id:A.claimNur}); closeSheet(); await load(); toast("اللينك اتلغى"); }
+  catch(e){ toast("مش قادر ألغي اللينك"); }
+}
+
+function openResetPw(nurId, userId, nurName){
+  const pw = genPw(9);
+  A.resetPw = pw; A.resetUid = userId;
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<h3>إعادة تعيين كلمة السر — '+esc(nurName)+'</h3>'+
+    '<div class="hintline" style="text-align:right;margin-bottom:6px">باسورد مؤقت، بيظهر مرة واحدة وبيلغي القديم فوراً وبيسجّل خروج أي جهاز داخل. الحضانة بتغيّره أول ما تدخل.</div>'+
+    '<div class="cred" style="direction:ltr;text-align:center;font-size:16px;font-weight:800">'+esc(pw)+'</div>'+
+    '<div class="f2" style="margin-top:10px">'+
+      '<button class="btn ghost" style="height:44px" onclick="openResetPw(\''+nurId+'\',\''+userId+'\',\''+esc(nurName).replace(/'/g,"")+'\')">باسورد تاني</button>'+
+      '<button class="btn full" style="height:44px" onclick="doResetPw()">تأكيد وإظهار</button></div>'+
+    '</div></div>';
+}
+async function doResetPw(){
+  const pw = A.resetPw;
+  try{
+    const r = await rpc("api_admin_reset_password",{p_token:A.token,p_user_id:A.resetUid,p_password:pw});
+    if(!r||!r.ok){ toast(r&&r.error==="weak"?"الباسورد ضعيف — جرّبي تاني":"مش قادر أعمل باسورد"); return; }
+    showResult('<div style="font-weight:800;margin-bottom:6px">كلمة السر اتغيّرت</div>'+
+      '<div class="cred"><span>الباسورد المؤقت</span><b dir="ltr">'+esc(pw)+'</b></div>'+
+      '<div class="hintline" style="text-align:right">دي آخر مرة هتظهر فيها. ابعتها للحضانة دلوقتي، وهي هتغيّرها أول ما تدخل.</div>');
+    closeSheet();
+  }catch(e){ toast("مش قادر أعمل باسورد"); }
+}
+
+function openPurgeDialog(nurId, nurName){
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in"><h3>بنجهّز…</h3></div></div>';
+  rpc("api_admin_purge_preview",{p_token:A.token,p_nursery_id:nurId}).then(function(r){
+    if(!r||!r.ok){ closeSheet(); toast("مش قادر أقرا البيانات"); return; }
+    const c=r.counts||{};
+    const line=(k,v)=>'<div class="pr"><span>'+k+'</span><b>'+v+'</b></div>';
+    A.purgeId = nurId; A.purgeName = r.name||nurName;
+    el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+      '<div style="background:#FCF1EE;border:1px solid #EFD8D0;border-radius:12px;padding:11px 12px;margin-bottom:10px">'+
+        '<div style="font-weight:800;color:#A34A36;font-size:14px">مسح نهائي — '+esc(r.name)+'</div>'+
+        '<div class="hintline" style="text-align:right;padding:4px 0 0;color:#8A5A45">ده بيمسح كل حاجة تخص الحضانة دي. مش ممكن نرجّعها تاني.</div></div>'+
+      '<div class="paysum">'+
+        line("أطفال (والمؤرشفين)", c.children||0)+
+        line("الأشخاص المسموح لهم الاستلام", c.collectors||0)+
+        line("بنود المصروفات", c.fee_items||0)+
+        line("مدفوعات", c.payments||0)+
+        line("حضور", c.attendance||0)+
+        line("أيام مقفولة", c.attendance_days||0)+
+        line("تقارير يومية", c.day_records||0)+
+        line("صور", c.photos||0)+
+        line("حسابات دخول", c.users||0)+
+        line("جلسات مفتوحة", c.sessions||0)+
+      '</div>'+
+      '<div class="frow" style="margin-top:10px"><span class="lbl">اكتبي اسم الحضانة للتأكيد</span>'+
+      '<input class="field" id="pgname" placeholder="'+esc(r.name)+'" oninput="purgeCheck()"></div>'+
+      '<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="pgok" onchange="purgeCheck()" style="width:18px;height:18px">'+
+      '<span class="hintline" style="text-align:right;padding:0">فاهم إن المسح نهائي ومش ممكن الرجوع فيه.</span></div>'+
+      '<div class="f2" style="margin-top:12px"><button class="btn full" id="pgbtn" style="height:46px;background:#D8D2C8;color:#9A948B" onclick="doPurge()">امسح نهائي</button>'+
+      '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
+      '</div></div>';
+  });
+}
+function purgeCheck(){
+  const inp=el("pgname"), ok=el("pgok"), b=el("pgbtn");
+  if(!inp||!ok||!b) return;
+  const match = inp.value.trim().toLowerCase() === String(A.purgeName||"").trim().toLowerCase();
+  if(match && ok.checked){ b.style.background="#B4553F"; b.style.color="#fff"; }
+  else { b.style.background="#D8D2C8"; b.style.color="#9A948B"; }
+}
+async function doPurge(){
+  const inp=el("pgname"), ok=el("pgok");
+  if(!inp||!ok) return;
+  const match = inp.value.trim().toLowerCase() === String(A.purgeName||"").trim().toLowerCase();
+  if(!match || !ok.checked){ toast("اكتب اسم الحضانة صح وعلّم المربع"); return; }
+  try{
+    const r = await rpc("api_admin_purge_nursery",{p_token:A.token,p_nursery_id:A.purgeId,p_name_confirm:inp.value.trim()});
+    if(!r||!r.ok){ toast(r&&r.error==="name_mismatch"?"الاسم مش مطابق":"مش قادر أمسح"); return; }
+    closeSheet(); await load();
+    showResult('<div style="font-weight:800;margin-bottom:6px">اتمسحت</div><div class="hintline" style="text-align:right">اتمسح '+((r.counts&&r.counts.children)||0)+' طفل و'+((r.counts&&r.counts.payments)||0)+' مدفوعة و'+((r.counts&&r.counts.users)||0)+' حساب دخول.</div>');
+  }catch(e){ toast("مش قادر أمسح"); }
+}
+
+function closeSheet(){ el("sheetRoot").innerHTML=""; }
+
+
 
 async function setActive(id, active, name){
   clearResult();
