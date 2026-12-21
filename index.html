@@ -422,6 +422,8 @@ function signOut(silent){
 /* ---------- boot ---------- */
 async function boot(){
   S.msg = "";
+  const ct = claimToken();
+  if(ct){ await startClaim(ct); return; }
   const s = savedSession();
   if(!s || !s.token){ renderLogin(); return; }
   S.token = s.token; S.user = s.user;
@@ -511,6 +513,127 @@ async function doChangePw(){
 }
 
 /* ================= login ================= */
+function claimToken(){
+  try{
+    const h = String(location.hash||"");
+    const m = h.match(/[#&]claim=([0-9a-f]{16,128})/i);
+    return m ? m[1] : "";
+  }catch(e){ return ""; }
+}
+function claimClearHash(){
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+}
+async function startClaim(tok){
+  document.body.classList.add("logged-out");
+  el("tabs").innerHTML = "";
+  el("view").innerHTML = '<div class="loginwrap"><div class="brandmark">'+I.book+'</div>'+
+    '<div class="brandt">حضانتي</div><div class="brands">بنجهّز اللينك…</div></div>';
+  let info=null;
+  try{ info = await rpc("api_claim_info",{p_token:tok}); }catch(e){ info=null; }
+  if(!info || !info.ok){ renderClaimDead(); return; }
+  renderClaim(tok, info.nursery);
+}
+function renderClaimDead(){
+  document.body.classList.add("logged-out");
+  el("tabs").innerHTML = "";
+  el("view").innerHTML = '<div class="loginwrap">'+
+    '<div class="brandmark">'+I.book+'</div><div class="brandt">حضانتي</div>'+
+    '<div class="card" style="padding:16px;margin-top:16px;text-align:center">'+
+      '<div style="font-weight:800;font-size:15px;margin-bottom:6px">اللينك ده مش شغال</div>'+
+      '<div class="hintline" style="text-align:center;padding:0">اللينك بيفتح مرة واحدة وبينتهي بعد 24 ساعة. اطلبي من إدارة حضانتي لينك جديد.</div>'+
+    '</div></div>';
+}
+function renderClaim(tok, nursery){
+  document.body.classList.add("logged-out");
+  el("tabs").innerHTML = "";
+  el("view").innerHTML = '<div class="loginwrap">'+
+    '<div class="brandmark">'+I.book+'</div>'+
+    '<div class="brandt">حضانتي</div>'+
+    '<div class="brands">دخول حضانة '+esc(nursery)+'</div>'+
+    '<div class="card" style="padding:14px;margin-top:14px">'+
+      '<label class="lbl">الحضانة</label>'+
+      '<input class="field" value="'+esc(nursery)+'" readonly style="background:#F1F0EA;color:#5A6A60">'+
+      '<div style="height:12px"></div>'+
+      '<label class="lbl" for="cu">اسم المستخدم</label>'+
+      '<input class="field" id="cu" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="latin" dir="ltr">'+
+      '<div style="height:12px"></div>'+
+      '<label class="lbl" for="cp">كلمة السر</label>'+
+      '<input class="field" id="cp" type="password" autocomplete="new-password" placeholder="••••••••" dir="ltr">'+
+      '<div class="hintline" style="text-align:right;padding:2px 0 0">8 حروف على الأقل، فيهم حرف ورقم.</div>'+
+      '<div style="height:12px"></div>'+
+      '<label class="lbl" for="cp2">تأكيد كلمة السر</label>'+
+      '<input class="field" id="cp2" type="password" autocomplete="new-password" placeholder="••••••••" dir="ltr">'+
+      '<div id="cerr" class="lerr"></div>'+
+      '<button class="btn full" style="margin-top:14px" id="cbtn" onclick="doClaim(\''+tok+'\')">دخول الحضانة</button>'+
+    '</div>'+
+    '<div class="hintline" style="text-align:center;padding:8px 4px 0">بعد ما تدوس، اللينك ده بيقف ومش هيفتح تاني. الدخول بعد كده من hadanty.github.io/app</div>'+
+  '</div>';
+  const u = el("cu");
+  if(u){
+    u.addEventListener("input", function(){
+      const v = String(u.value||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,32);
+      if(u.value !== v) u.value = v;
+    });
+    u.addEventListener("keydown", e=>{ if(e.key==="Enter"){ const p2=el("cp"); if(p2) p2.focus(); } });
+  }
+}
+async function doClaim(tok){
+  const u = el("cu"), p1 = el("cp"), p2 = el("cp2"), err = el("cerr"), btn = el("cbtn");
+  const un = (u? u.value : "").trim().toLowerCase();
+  const pw = p1? p1.value : "";
+  const pw2 = p2? p2.value : "";
+  const bad = function(msg){ if(err) err.textContent = msg; };
+  bad("");
+  if(!/^[a-z0-9]{3,32}$/.test(un)){ bad("اسم المستخدم لازم يكون حروف إنجليزي أو أرقام، من 3 لـ 32 حرف"); return; }
+  if(pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)){ bad("كلمة السر: 8 حروف على الأقل، فيهم حرف ورقم"); return; }
+  if(pw !== pw2){ bad("كلمة السر وتأكيدها مش زي بعض"); return; }
+  if(btn){ btn.disabled = true; btn.textContent = "بندخّلك…"; }
+  try{
+    const r = await rpc("api_claim_redeem",{p_token:tok, p_username:un, p_password:pw});
+    if(!r || !r.ok){
+      if(btn){ btn.disabled=false; btn.textContent="دخول الحضانة"; }
+      if(r && r.error==="username_taken") bad("اسم المستخدم «"+un+"» محجوز لحضانة تانية — اختاري اسم تاني");
+      else if(r && r.error==="dead"){ renderClaimDead(); }
+      else if(r && r.error==="bad_username") bad("اسم المستخدم لازم يكون حروف إنجليزي أو أرقام، من 3 لـ 32 حرف");
+      else if(r && r.error==="weak") bad("كلمة السر: 8 حروف على الأقل، فيهم حرف ورقم");
+      else bad("مش قادرين نعمل الحساب دلوقتي — جرّبي تاني");
+      return;
+    }
+    S.token = r.token; S.user = r.user; storeSession();
+    claimClearHash();
+    renderClaimDone(r.user);
+  }catch(e){
+    if(btn){ btn.disabled=false; btn.textContent="دخول الحضانة"; }
+    bad("مش قادرين نعمل الحساب دلوقتي — جرّبي تاني");
+  }
+}
+function renderClaimDone(user){
+  document.body.classList.add("logged-out");
+  el("tabs").innerHTML = "";
+  el("view").innerHTML = '<div class="loginwrap">'+
+    '<div class="brandmark" style="background:#E7F3EA;color:#2E5C43">'+I.check+'</div>'+
+    '<div class="brandt">تمام، حسابك جاهز</div>'+
+    '<div class="brands">انتي دلوقتي جوّه حساب '+esc(user.nursery_name||"")+'</div>'+
+    '<div class="card" style="padding:14px;margin-top:14px">'+
+      '<label class="lbl">الدخول من هنا بعد كده</label>'+
+      '<div class="field" id="appaddr" style="direction:ltr;text-align:center;font-weight:800;background:#EAF3EC;color:#2E5C43;border-color:#CFE3D4">hadanty.github.io/app</div>'+
+      '<div class="f2" style="margin-top:8px"><button class="btn full" style="height:44px" onclick="copyAppAddr()">نسخ العنوان</button>'+
+      '<button class="btn ghost" style="height:44px;flex:0 0 120px" onclick="enterApp()">افتحي التطبيق</button></div>'+
+      '<div class="hintline" style="text-align:right;margin-top:8px">احفظي العنوان ده، أو ضيفي التطبيق على الشاشة الرئيسية من زرار «مشاركة» في المتصفح ← «إضافة إلى الشاشة الرئيسية». كده تفتحيه بضغطة، والمتصفح بيفضل مسجّل دخولك.</div>'+
+    '</div>'+
+    '<div class="card" style="padding:14px"><div class="hintline" style="text-align:right;padding:0">اسم المستخدم بتاعك: <b dir="ltr" style="display:inline-block">'+esc(user.username)+'</b><br>ولو نسيتي كلمة السر، كلّمي إدارة حضانتي وهي تعملك واحدة جديدة.</div></div>'+
+  '</div>';
+}
+function copyAppAddr(){
+  const t = "hadanty.github.io/app";
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); toast("اتنسخ"); return; }
+  }catch(e){}
+  const a = el("appaddr");
+  if(a){ const r=document.createRange(); r.selectNodeContents(a); const sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("حددي العنوان وانسخيه"); }
+}
+function enterApp(){ document.body.classList.remove("logged-out"); boot(); }
+
 function renderLogin(){
   document.body.classList.add("logged-out");
   el("tabs").innerHTML="";
