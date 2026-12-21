@@ -1090,7 +1090,7 @@ function viewAttendance(){
         '<div class="foot">'+(marked? (present+' حاضر · '+absent+' غايب'+(unmarked?' · '+unmarked+' لسه':'')) : 'محدش سجّل الحضور لسه')+'</div>'+
       '</div>';
 
-  const holBtn = '<button class="btn ghost" style="width:100%;height:44px;margin-top:8px" onclick="makeHoliday()">'+I.sun+(isToday?'النهارده إجازة':'اليوم ده إجازة')+'</button>';
+  const holBtn = S.children.length ? '<button class="btn ghost" style="width:100%;height:44px;margin-top:8px" onclick="makeHoliday()">'+I.sun+(isToday?'النهارده إجازة':'اليوم ده إجازة')+'</button>' : '';
   let actions;
   if(holiday){
     actions = '<div class="lockrow"><div class="lockedbar">'+I.sun+'<span>إجازة · '+stamp+'</span></div>'+
@@ -1132,7 +1132,7 @@ async function makeHoliday(){
   if(!confirm("كل الأطفال ("+S.children.length+") هيتحسبوا إجازة، واليوم يتقفل. تمشي؟")) return;
   try{
     const r = await authed("api_day_holiday",{p_d:S.date, p_on:true});
-    if(!r || !r.ok){ toast(r && r.error==="future" ? "اليوم ده لسه مجاش" : "مش قادر أسجّل الإجازة — جرّبي تاني"); return; }
+    if(!r || !r.ok){ toast(r && r.error==="future" ? "اليوم ده لسه مجاش" : (r && r.error==="no_children" ? "مفيش أطفال في الحضانة" : "مش قادر أسجّل الإجازة — جرّبي تاني")); return; }
     S.days[S.date]={at:r.confirmed_at, holiday:true};
     const a = (S.att[S.date]=S.att[S.date]||{});
     S.children.forEach(function(c){ a[c.id]=false; });
@@ -1539,9 +1539,7 @@ function viewMessage(){
             return '<div class="brow">'+
               '<div style="flex:1;min-width:0"><div class="bn">'+esc(c.name)+'</div><div class="rsub" style="font-size:10.5px">أم: '+esc(c.mother||"—")+'</div></div>'+
               (done? '<span class="bdone">اتفتح ✓</span>' : '')+
-              (txt
-                ? '<a class="rbtn" href="'+esc(waLink(c.phone,txt))+'" target="_blank" rel="noopener" onclick="markBcast(\''+c.id+'\')">'+I.wa+'واتساب</a>'
-                : '<button class="rbtn" style="opacity:.55" onclick="toast(\'اكتبي رسالة الأول\')">'+I.wa+'واتساب</button>')+
+              '<span class="waslot" data-cid="'+c.id+'" data-phone="'+esc(c.phone)+'">'+waSlotHtml(c, txt)+'</span>'+
             '</div>';
           }).join("")
         : '<div class="hintline" style="text-align:right;padding:12px 0">مفيش أرقام مسجّلة للأمهات.</div>')+
@@ -1550,9 +1548,21 @@ function viewMessage(){
     '<div class="hintline">واتساب مش بيسمح لأي تطبيق يبعت لوحده — كل زرار بيفتح شات الأم والرسالة جاهزة، وإنتِ تدوسي «إرسال».</div>';
 }
 function quickMsg(b){ const t=b.textContent; const ta=el("msg"); if(ta) ta.value=t; setMsg(t); }
-function setMsg(v){ S.msg=v; try{ localStorage.removeItem(LS_MSG); }catch(e){} const b=el("bub2"); if(b) b.textContent=v||"…"; const btn=el("bcast"); if(btn) btn.disabled = !String(v||"").trim(); }
+function setMsg(v){ S.msg=v; try{ localStorage.removeItem(LS_MSG); }catch(e){} const b=el("bub2"); if(b) b.textContent=v||"…"; const btn=el("bcast"); if(btn) btn.disabled = !String(v||"").trim(); try{ refreshWaSlots(); }catch(e){} }
 function clearMsgPhoto(){ S.msgPhoto=""; render(); }
 function onMsgPhoto(inp){ const f=inp.files&&inp.files[0]; if(!f) return; compressImage(f, d=>{ S.msgPhoto=d; render(); }); }
+function waSlotHtml(c, txt){
+  if(!String(txt||"").trim()) return '<button class="rbtn" type="button" disabled aria-disabled="true" style="opacity:.38;cursor:not-allowed;pointer-events:none;filter:grayscale(1)">'+I.wa+'واتساب</button>';
+  return '<a class="rbtn" href="'+esc(waLink(c.phone,txt))+'" target="_blank" rel="noopener" onclick="markBcast(\''+c.id+'\')">'+I.wa+'واتساب</a>';
+}
+function refreshWaSlots(){
+  const txt=String(S.msg||"");
+  document.querySelectorAll('.waslot').forEach(function(sl){
+    const cid=sl.getAttribute('data-cid');
+    const c=(S.children||[]).find(function(x){ return x.id===cid; })||{id:cid, phone:sl.getAttribute('data-phone')};
+    sl.innerHTML=waSlotHtml(c, txt);
+  });
+}
 function bcastMothers(){ return (S.children||[]).filter(function(c){ return c && c.phone; }); }
 function bcastOpened(){ const t=todayISO(); return Object.keys(S.bc||{}).filter(function(k){ return k.indexOf(t+"|")===0; }).length; }
 async function markBcast(cid){
@@ -1645,15 +1655,22 @@ async function confirmItemPay(itemId){
 }
 function viewPayments(){
   const kids = monthKids();
+  const archivedIds = Object.keys(S.pays||{}).filter(function(id){ return !kids.some(function(c){return c.id===id;}); });
+  const archivedGot = archivedIds.reduce(function(a,id){ return a + Math.max(0, Number(S.pays[id]||0)); }, 0);
   if(!kids.length){
+    if(!(archivedGot>0)){
+      return header("المدفوعات", arMonth(S.month), monthNav())+
+        '<div class="card" style="padding:16px;text-align:center"><div style="font-weight:800;font-size:15px">مفيش بيانات للشهر ده</div>'+
+        '<div class="hintline" style="margin-top:6px">مفيش أطفال مسجّلين في الشهر ده.</div></div>';
+    }
     return header("المدفوعات", arMonth(S.month), monthNav())+
-      '<div class="card" style="padding:16px;text-align:center"><div style="font-weight:800;font-size:15px">مفيش بيانات للشهر ده</div>'+
-      '<div class="hintline" style="margin-top:6px">مفيش أطفال مسجّلين في الشهر ده.</div></div>';
+      '<div class="card sum"><div class="r2"><div class="col"><div class="cl">اتحصّل</div><div class="cv g">'+fmt(archivedGot)+' <span>ج.م</span></div></div><div class="vdiv"></div><div class="col l"><div class="cl">متأخر</div><div class="cv a">0 <span>ج.م</span></div></div></div>'+
+      '<div class="bar"><i style="width:100%"></i></div><div class="foot">0 مدفوع · 0 متأخر · الإجمالي '+fmt(archivedGot)+' ج.م</div>'+
+      '<div class="hintline" style="text-align:right;margin-top:6px">مفيش أطفال في الشهر ده — الـ'+fmt(archivedGot)+' ج.م اللي فوق محصّلة من أطفال اتشالوا من القايمة، ومحسوبة في الشهر وبتظهر في النسخة اللي بتتزّل.</div></div>'+
+      '<div class="hintline">لو حابة تشوفي الطفل، ارجعي لتاب «الأطفال» — القايمة بتشيل اللي اتشال بس الفلوس بتفضل متسجّلة.</div>';
   }
   const total = kids.length;
   const sum = kids.reduce((a,c)=>a+dueOf(c),0);
-  const archivedIds = Object.keys(S.pays||{}).filter(function(id){ return !kids.some(function(c){return c.id===id;}); });
-  const archivedGot = archivedIds.reduce(function(a,id){ return a + Math.max(0, Number(S.pays[id]||0)); }, 0);
   const paid = kids.reduce((a,c)=>a+gotOf(c),0) + archivedGot;
   const late = sum-paid;
   const pct = sum? Math.round(paid*100/sum):0;
