@@ -194,6 +194,11 @@ html,body{overflow-x:hidden}
 .cred{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FCF8F1;border:1px solid var(--line);border-radius:11px;padding:7px 10px;margin-top:6px;font-size:11.5px;font-weight:700;color:#6B7A6F}
 .cred b{font-size:14px;letter-spacing:.5px;color:var(--ink);font-family:'Cairo',sans-serif}
 body.logged-out .tabs{display:none}
+.pw{position:relative}
+.pw .field{padding-left:42px}
+.pw .eye{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:#9AA69C;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:9px}
+.pw .eye svg{width:18px;height:18px}
+.pw .eye:active{background:#F1EADF}
 </style>
 </head>
 <body>
@@ -224,7 +229,7 @@ Object.assign(I, {
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/><path d="M8.5 7.5h7"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3.5a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.7 7.5l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3.5a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.2.9z"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5z"/></svg>',
-  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>',
+  lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>',eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.6 5.8 12 5.8 21.8 12 21.8 12 18.4 18.2 12 18.2 2.2 12 2.2 12z"/><circle cx="12" cy="12" r="3"/></svg>',eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6.4 0 9.8 6 9.8 6a17 17 0 0 1-2.8 3.5M6.5 7.6A16.6 16.6 0 0 0 2.2 12s3.4 6.2 9.8 6.2a9.6 9.6 0 0 0 3.6-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11.5 12 16l4.5-4.5"/><path d="M5 19.5h14"/></svg>'
 });
 
@@ -271,6 +276,17 @@ async function load(){
   }
 }
 
+function eyeBtn(id){
+  return '<button type="button" class="eye" data-for="'+id+'" onclick="togglePw(\''+id+'\',this)" aria-label="إظهار كلمة السر">'+I.eye+'</button>';
+}
+function togglePw(id, btn){
+  const inp = el(id); if(!inp) return;
+  const show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  if(btn){ btn.innerHTML = show ? I.eyeOff : I.eye; btn.setAttribute("aria-label", show ? "إخفاء كلمة السر" : "إظهار كلمة السر"); }
+  try{ const n = String(inp.value||"").length; inp.focus(); inp.setSelectionRange(n, n); }catch(e){}
+}
+
 function renderLogin(){
   document.body.classList.add("logged-out");
   el("view").innerHTML =
@@ -283,7 +299,7 @@ function renderLogin(){
         '<input class="field" id="au" autocomplete="username" autocapitalize="none" spellcheck="false">'+
         '<div style="height:10px"></div>'+
         '<label class="lbl" for="ap">كلمة السر</label>'+
-        '<input class="field" id="ap" type="password" autocomplete="current-password">'+
+        '<div class="pw"><input class="field" id="ap" type="password" autocomplete="current-password">'+eyeBtn('ap')+'</div>'+
         '<div id="aerr" class="lerr"></div>'+
         '<button class="btn full" style="margin-top:14px" onclick="doLogin()">دخول</button>'+
       '</div>'+
@@ -324,10 +340,10 @@ function renderChangePw(forced){
      '<div class="brands">تغيير كلمة السر</div>'+
      '<div class="card" style="padding:14px;margin-top:16px">'+
        '<label class="lbl" for="cp_old">كلمة السر الحالية</label>'+
-       '<input class="field" id="cp_old" type="password" autocomplete="current-password" placeholder="••••••••">'+
+       '<div class="pw"><input class="field" id="cp_old" type="password" autocomplete="current-password" placeholder="••••••••">'+eyeBtn('cp_old')+'</div>'+
        '<div style="height:10px"></div>'+
        '<label class="lbl" for="cp_new">كلمة السر الجديدة</label>'+
-       '<input class="field" id="cp_new" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل، فيهم حرف ورقم">'+
+       '<div class="pw"><input class="field" id="cp_new" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل، فيهم حرف ورقم">'+eyeBtn('cp_new')+'</div>'+
        '<div id="cperr" class="lerr"></div>'+
        '<button class="btn full" style="margin-top:14px" onclick="doChangePw()">حفظ</button>'+
      '</div>'+
