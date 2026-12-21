@@ -331,9 +331,45 @@ function renderChangePw(forced){
        '<div id="cperr" class="lerr"></div>'+
        '<button class="btn full" style="margin-top:14px" onclick="doChangePw()">حفظ</button>'+
      '</div>'+
-     '<div class="loginfoot">'+(forced?"لازم تغيّر كلمة السر قبل ما تكمّل.<br>":"")+'كلمة السر الجديدة 8 حروف على الأقل، فيهم حرف ورقم.</div>'+
+     (forced
+       ? '<div class="loginfoot">لازم تغيّر كلمة السر قبل ما تكمّل.<br>كلمة السر الجديدة 8 حروف على الأقل، فيهم حرف ورقم.</div>'
+       : '<button class="btn ghost" style="width:100%;height:44px;margin-top:10px" onclick="backFromPw()">رجوع</button>')+
    '</div>';
 }
+function openAccount(){
+  const un = (A.user && A.user.username) || "";
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<h3>حسابي</h3>'+
+    '<div class="frow"><span class="lbl">اسم المستخدم</span><input class="field" id="ac_un" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(un)+'" oninput="lowerUser(this)"></div>'+
+    '<div id="ac_err" class="lerr" style="min-height:15px"></div>'+
+    '<button class="btn full" style="height:46px" onclick="saveUsername()">حفظ</button>'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:16px"><span class="lbl" style="margin:0">كلمة السر</span><button class="btn sm ghost" onclick="openPw()">تغيير</button></div>'+
+    '<button class="btn ghost" style="width:100%;height:44px;margin-top:14px" onclick="closeSheet()">قفل</button>'+
+    '</div></div>';
+}
+function lowerUser(inp){
+  const pos = inp.selectionStart;
+  const v = String(inp.value||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  if(v !== inp.value){ inp.value = v; try{ inp.setSelectionRange(pos,pos); }catch(e){} }
+}
+async function saveUsername(){
+  const err = el("ac_err"); err.textContent = "";
+  const v = String((el("ac_un").value||"")).trim().toLowerCase();
+  if(!/^[a-z0-9]{3,32}$/.test(v)){ err.textContent = "حروف إنجليزي أو أرقام، من 3 لـ 32"; return; }
+  try{
+    const r = await rpc("api_change_username",{p_token:A.token,p_new:v});
+    if(!r || !r.ok){
+      err.textContent = (r && r.error==="taken") ? "الاسم ده محجوز" : "مش قادر أحفظ الاسم";
+      return;
+    }
+    if(A.user) A.user.username = r.username;
+    localStorage.setItem(LS_ADMIN,JSON.stringify({token:A.token,user:A.user}));
+    closeSheet(); await load(); toast("اتغيّر اسم المستخدم");
+  }catch(e){ err.textContent = "مش قادر أحفظ الاسم"; }
+}
+function openPw(){ closeSheet(); renderChangePw(false); }
+function backFromPw(){ document.body.classList.remove("logged-out"); load(); }
+
 async function doChangePw(){
   const o=el("cp_old").value||"", n=el("cp_new").value||"", err=el("cperr");
   err.textContent="";
@@ -393,6 +429,7 @@ function renderList(){
     '<div class="hdr"><div style="flex:1;min-width:0"><div class="h1">الحضانات</div><div class="sub"><b>'+n+'</b> حساب على حضانتي</div></div>'+
       '<div style="display:flex;gap:8px;align-items:center">'+
         '<button class="btn sm" onclick="openCreate()">'+I.plus+'حضانة جديدة</button>'+
+        '<button class="btn sm ghost" onclick="openAccount()" aria-label="حسابي">'+I.gear+'حسابي</button>'+
         '<button class="btn sm ghost" onclick="logout()">خروج</button></div></div>'+
     '<div id="result"></div>'+
     '<div class="list">'+(n? A.list.map(nur=>{
