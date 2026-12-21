@@ -264,6 +264,17 @@ html,body{overflow-x:hidden;width:100%;max-width:100%;position:relative;overscro
 .warnbox{background:#FCF1EE;border:1px solid #EFD8D0;color:#A34A36;border-radius:10px;padding:8px 11px;font-size:11.5px;font-weight:700;margin-bottom:8px;text-align:right}
 
 .itemsh{font-size:10.5px;font-weight:800;color:#8A9A8F;margin-bottom:4px;text-align:right}
+.kid.unk .ph:after{border-color:rgba(214,199,178,.9);box-shadow:none}
+.kid.unk .ph{box-shadow:none}
+.kid.unk .kn{color:#8B978D}
+.kid.hol .ph:after{border-color:rgba(214,199,178,.9);box-shadow:none}
+.kid.hol .ph{box-shadow:none}
+.badge.h{background:#EDE6DA;color:#8B978D;border-color:#fff}
+.badge.h svg{width:9px;height:9px}
+.btn[disabled]{background:#DFE7E1;color:#fff;box-shadow:none;opacity:1;pointer-events:none}
+.lockrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.lockrow .lockedbar{margin-top:0;flex:1;min-width:0}
+.lockrow .btn{flex:0 0 auto;height:40px;padding:0 12px;font-size:12px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -360,7 +371,9 @@ function saveErrText(code){
     case "bad_fee": return "المصروف مش مظبوط";
     case "bad_amount": return "المبلغ أكبر من المطلوب";
     case "bad_month": return "الشهر مش مظبوط";
-    case "locked": return "اليوم مقفول — دوسي «تعديل الحضور»";
+    case "locked": return "اليوم مقفول";
+    case "empty": return "سجّلي طفل واحد الأول";
+    case "future": return "اليوم ده لسه مجاش";
     case "missing": return "فيه بيانات ناقصة";
     default: return "مش قادر أحفظ — جرّبي تاني";
   }
@@ -440,8 +453,8 @@ async function boot(){
 
 async function refresh(){
   try{
-    const from = addDays(S.date, -20);
-    const to = addDays(todayISO(), 1);
+    const from = addDays(S.date < todayISO() ? S.date : todayISO(), -20);
+    const to = (S.date > todayISO()) ? S.date : todayISO();
     const d = await authed("api_state2", {p_from:from, p_to:to, p_month:S.month});
     S.collectors = d.collectors || [];
     S.feeItems = d.fee_items || [];
@@ -449,7 +462,7 @@ async function refresh(){
     S.nursery = d.nursery; S.user = d.user || S.user;
     const allKids = d.children || [];
     S.att={}; (d.att||[]).forEach(a=>{ (S.att[a.d]=S.att[a.d]||{})[a.child_id]=a.present; });
-    S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]=x.confirmed_at; });
+    S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]={at:x.confirmed_at, holiday:!!x.holiday}; });
     S.recs={}; (d.recs||[]).forEach(r=>{ r.photo=safePhoto(r.photo); r.has_photo=!!(r.has_photo||r.photo); S.recs[r.d+"|"+r.child_id]=r; });
     const feeMap={}; (S.children||[]).forEach(c=>{ feeMap[c.id]=c.fee||0; });
     S.fees={}; S.meta={};
@@ -700,12 +713,19 @@ function render(){
   renderTabs();
   const v = el("view");
   const keepTop = v ? v.scrollTop : 0;
+  const oldStrip = v ? v.querySelector('.dstrip') : null;
+  const keepLeft = oldStrip ? oldStrip.scrollLeft : null;
   if(S.tab==="children") v.innerHTML = viewChildren();
   else if(S.tab==="attendance") v.innerHTML = viewAttendance();
   else if(S.tab==="day") v.innerHTML = viewDay();
   else if(S.tab==="message") v.innerHTML = viewMessage();
   else v.innerHTML = viewPayments();
   if(v){ v.scrollTop = keepTop; v.scrollLeft = 0; }
+  const ns = v ? v.querySelector('.dstrip') : null;
+  if(ns){
+    if(keepLeft!=null) ns.scrollLeft = keepLeft;
+    else { const it = ns.querySelector('.ditem.on'); if(it && it.scrollIntoView){ try{ it.scrollIntoView({block:'nearest', inline:'center'}); }catch(e){} } }
+  }
 }
 
 function header(title, sub, right){
@@ -973,22 +993,21 @@ async function delChild(id){
 
 /* ================= attendance ================= */
 function attFor(d){ return S.att[d] || {}; }
-function dayConfirmed(d){ return !!S.days[d]; }
+function dayConfirmed(d){ return !!(S.days[d] && S.days[d].at); }
 
 function dateStrip(){
   const today = todayISO();
-  let out = [];
-  for(let i=0;i<14;i++){
-    const d = addDays(today,-i);
-    const on = d===S.date;
-    const conf = dayConfirmed(d);
-    const wd = parseISO(d).toLocaleDateString("ar-EG-u-nu-latn",{weekday:"short"});
-    const dn = parseISO(d).getDate();
-    out.push('<button class="ditem '+(on?"on":"")+'" onclick="pickDate(\''+d+'\')">'+
-      '<span class="dw">'+(i===0?"النهارده":wd)+'</span><span class="dn">'+dn+'</span>'+
-      (conf?'<span class="dc">'+I.check+'</span>':'')+'</button>');
-  }
-  return '<div class="dstrip">'+out.join("")+'</div>';
+  const list = [];
+  for(let i=7;i>=1;i--) list.push(addDays(today, i));
+  list.push(today);
+  for(let i=1;i<=13;i++) list.push(addDays(today, -i));
+  return '<div class="dstrip">'+list.map(function(d){
+    const on = d===S.date, conf = dayConfirmed(d);
+    const wd = d===today ? "النهارده" : parseISO(d).toLocaleDateString("ar-EG-u-nu-latn",{weekday:"short"});
+    return '<button class="ditem '+(on?"on":"")+'" onclick="pickDate(\''+d+'\')">'+
+      '<span class="dw">'+wd+'</span><span class="dn">'+parseISO(d).getDate()+'</span>'+
+      (conf?'<span class="dc">'+I.check+'</span>':'')+'</button>';
+  }).join("")+'</div>';
 }
 
 function viewAttendance(){
@@ -997,78 +1016,134 @@ function viewAttendance(){
   const total = S.children.length;
   const present = S.children.filter(c=>a[c.id]===true).length;
   const absent = S.children.filter(c=>a[c.id]===false).length;
+  const marked = present+absent;
   const pct = total ? Math.round(present*100/total) : 0;
-  const confirmed = dayConfirmed(d);
-  const locked = confirmed && !S.editing;
-  const isToday = d===todayISO();
+  const conf = S.days[d] || null;
+  const locked = !!(conf && conf.at);
+  const holiday = !!(conf && conf.holiday);
+  const today = todayISO();
+  const isToday = d===today;
+  const isFuture = d>today;
+  const stamp = 'اتقفل الساعة '+arTime(conf && conf.at);
 
-  const hasRecords = Object.keys(a).length > 0;
   const kids = S.children.filter(c=> !S.onlyAbsent || a[c.id]===false);
   const grid = S.children.length===0
     ? '<div class="empty" style="grid-column:1/-1">لسه مفيش أطفال — ضيفيهم من تاب «الأطفال»</div>'
-    : (!hasRecords
-      ? '<div class="empty" style="grid-column:1/-1">'+(isToday?'محدش سجّل الحضور النهارده لسه':'محدش سجّل الحضور اليوم ده')+'</div>'
-      : (kids.length ? kids.map(c=>{
-      const on = a[c.id]===true;
-      return '<button class="kid '+(on?"":"abs")+'" aria-label="'+esc(c.name)+'" onclick="toggleAtt(\''+c.id+'\')">'+
-        '<div class="ph">'+avImg(c,'')+''+
-        '<div class="badge '+(on?"y":"n")+'">'+(on?I.check:I.x)+'</div></div>'+
-        '<div class="kn">'+esc(c.name.split(" ")[0])+'</div></button>';
-    }).join("") : '<div class="empty">كل الأطفال متسجلين حاضرين</div>'));
+    : kids.map(function(c){
+        const v = a[c.id];
+        const cls = holiday ? 'hol' : (v===true ? '' : (v===false ? 'abs' : 'unk'));
+        const badge = holiday ? '<div class="badge h">'+I.sun+'</div>'
+                    : v===true ? '<div class="badge y">'+I.check+'</div>'
+                    : v===false ? '<div class="badge n">'+I.x+'</div>' : '';
+        return '<button class="kid '+cls+'" aria-label="'+esc(c.name)+'" onclick="toggleAtt(\''+c.id+'\')">'+
+          '<div class="ph">'+avImg(c,'')+badge+'</div>'+
+          '<div class="kn">'+esc(c.name.split(" ")[0])+'</div></button>';
+      }).join("");
+
+  const summary = holiday
+    ? '<div class="card sum">'+
+        '<div class="r2" style="justify-content:space-between;align-items:flex-end">'+
+          '<div class="cl">إجازة</div>'+
+          '<div style="display:flex;align-items:baseline;gap:6px"><b class="bignum">'+total+'</b><span class="smallnum">طفل</span></div>'+
+        '</div>'+
+        '<div class="foot" style="margin-top:12px">كل الأطفال في إجازة · '+stamp+'</div>'+
+      '</div>'
+    : '<div class="card sum">'+
+        '<div class="r2" style="justify-content:space-between;align-items:flex-end">'+
+          '<div class="cl" style="padding-bottom:7px">حضر '+(isToday?"النهارده":"اليوم ده")+'</div>'+
+          '<div style="display:flex;align-items:baseline;gap:6px"><b class="bignum">'+present+'</b><span class="smallnum">من '+total+'</span></div>'+
+        '</div>'+
+        '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="foot">'+(marked? present+' حاضر · '+absent+' غايب' : 'محدش سجّل الحضور لسه')+'</div>'+
+      '</div>';
+
+  const holBtn = '<button class="btn ghost" style="width:100%;height:44px;margin-top:8px" onclick="makeHoliday()">'+I.sun+(isToday?'النهارده إجازة':'اليوم ده إجازة')+'</button>';
+  let actions;
+  if(holiday){
+    actions = '<div class="lockrow"><div class="lockedbar">'+I.sun+'<span>إجازة · '+stamp+'</span></div>'+
+      '<button class="btn ghost" onclick="unHoliday()">إلغاء الإجازة</button></div>';
+  } else if(locked){
+    actions = '<div class="lockrow"><div class="lockedbar">'+I.lock+'<span>'+stamp+'</span></div>'+
+      '<button class="btn ghost" onclick="unlockDay()">'+I.edit+'فتح اليوم للتعديل</button></div>';
+  } else if(isFuture){
+    actions = holBtn;
+  } else {
+    actions = '<button class="btn full" '+(marked?'':'disabled')+' onclick="confirmDay()">'+I.check+'تأكيد حضور اليوم</button>'+
+      (marked?'':'<div class="foot" style="text-align:center;margin-top:7px">سجّلي طفل واحد الأول</div>')+
+      holBtn;
+  }
 
   return header("الحضور", arDay(d), '<button class="btn sm ghost" onclick="openHours()" aria-label="مواعيد الحضانة">'+I.edit+'مواعيد</button>')+
     dateStrip()+
-    '<div class="hintbar">'+I.check+'<span><b>دوسي على صورة الطفل</b> اللي جه النهارده. الصورة بتبقى خضرا ومعاها علامة ✓ لما يتحسب حاضر، والحمرا معناها غايب. في آخر اليوم دوسي «تأكيد حضور اليوم».</span></div>'+
+    ((!locked && !holiday && !isFuture) ? '<div class="hintbar">'+I.check+'<span><b>دوسي على صورة الطفل</b> اللي جه النهارده. الصورة بتبقى خضرا ومعاها علامة ✓ لما يتحسب حاضر، والحمرا معناها غايب. في آخر اليوم دوسي «تأكيد حضور اليوم».</span></div>' : '')+
     (hoursLine()? '<div class="hoursline">'+I.sun+'<span>مواعيد الحضانة: '+hoursLine()+'</span></div>':'')+
-    '<div class="card sum">'+
-      '<div class="r2" style="justify-content:space-between;align-items:flex-end">'+
-        '<div class="cl" style="padding-bottom:7px">حضر '+(isToday?"النهارده":"اليوم ده")+'</div>'+
-        '<div style="display:flex;align-items:baseline;gap:6px"><b class="bignum">'+present+'</b><span class="smallnum">من '+total+'</span></div>'+
-      '</div>'+
-      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="foot">'+(hasRecords? present+' حاضر · '+absent+' غايب' : 'محدش سجّل الحضور')+
-        (confirmed?' · <b style="color:#3B7355">مقفول '+arTime(S.days[d])+'</b>':'')+
-      '</div>'+
-      (locked
-        ? '<button class="btn ghost" style="width:100%;margin-top:10px;height:42px" onclick="editDay()">'+I.edit+'تعديل الحضور</button>'
-        : '<button class="btn full" style="margin-top:10px" onclick="confirmDay()">'+I.check+'تأكيد حضور اليوم</button>')+
-    '</div>'+
-    (locked?'<div class="lockedbar">'+I.lock+'اليوم مقفول ومحفوظ. لو فيه تصحيح، دوسي «تعديل الحضور».</div>':'')+
-    '<div class="filt"><button class="fchip '+(S.onlyAbsent?"on":"")+'" onclick="toggleAbsent()">'+
-      (S.onlyAbsent? I.check : '') + 'لسه ما حضرش · '+absent+'</button>'+
-      (S.editing?'<button class="fchip on" onclick="cancelEdit()">إلغاء التعديل</button>':'')+
-    '</div>'+
+    summary+
+    ((holiday || !marked) ? '' : '<div class="filt"><button class="fchip '+(S.onlyAbsent?"on":"")+'" onclick="toggleAbsent()">'+(S.onlyAbsent? I.check : '')+'لسه ما حضرش · '+absent+'</button></div>')+
     '<div class="grid">'+grid+'</div>'+
+    actions+
     '<div style="height:8px"></div>';
 }
 
 function pickDate(d){ flushNote(); S.date=d; S.editing=false; refresh(); }
 function toggleAbsent(){ S.onlyAbsent=!S.onlyAbsent; render(); }
-function editDay(){ S.editing=true; render(); }
-function cancelEdit(){ S.editing=false; refresh(); }
+async function unlockDay(){
+  try{
+    const r = await authed("api_day_unconfirm",{p_d:S.date});
+    if(!r || !r.ok){ toast("مش قادر أفتح اليوم — جرّبي تاني"); return; }
+    delete S.days[S.date]; render(); toast("اتفتح للتعديل");
+  }catch(e){ handleErr(e); }
+}
+async function makeHoliday(){
+  if(!confirm("كل الأطفال ("+S.children.length+") هيتحسبوا إجازة، واليوم يتقفل. تمشي؟")) return;
+  try{
+    const r = await authed("api_day_holiday",{p_d:S.date, p_on:true});
+    if(!r || !r.ok){ toast("مش قادر أسجّل الإجازة — جرّبي تاني"); return; }
+    S.days[S.date]={at:r.confirmed_at, holiday:true};
+    const a = (S.att[S.date]=S.att[S.date]||{});
+    S.children.forEach(function(c){ a[c.id]=false; });
+    render(); toast("اتسجّلت إجازة");
+  }catch(e){ handleErr(e); }
+}
+async function unHoliday(){
+  if(!confirm("هنشيل الإجازة والغياب اللي اتسجل معاها. تمشي؟")) return;
+  try{
+    const r = await authed("api_day_holiday",{p_d:S.date, p_on:false});
+    if(!r || !r.ok){ toast("مش قادر ألغي الإجازة — جرّبي تاني"); return; }
+    delete S.days[S.date];
+    const a = (S.att[S.date]=S.att[S.date]||{});
+    S.children.forEach(function(c){ if(a[c.id]===false) delete a[c.id]; });
+    render(); toast("اتلغت الإجازة");
+  }catch(e){ handleErr(e); }
+}
 
 async function toggleAtt(cid){
-  if(dayConfirmed(S.date) && !S.editing){ toast("اليوم مقفول — دوسي «تعديل الحضور»"); return; }
   const a = attFor(S.date);
   const next = !a[cid];
-  const prev = !!a[cid];
+  const prev = a[cid];
   (S.att[S.date]=S.att[S.date]||{})[cid]=next;
   render();
   try{
-    const r = await authed("api_att_set",{p_child_id:cid, p_d:S.date, p_present:next, p_unlock:!!S.editing});
+    const r = await authed("api_att_set",{p_child_id:cid, p_d:S.date, p_present:next, p_unlock:true});
     if(!r || !r.ok){
-      (S.att[S.date]=S.att[S.date]||{})[cid]=prev; render();
-      if(r && r.error==="locked"){ toast("اليوم مقفول — دوسي «تعديل الحضور»"); refresh(); }
-      else { toast("مش قادر أحفظ — جرّبي تاني"); }
+      const box = (S.att[S.date]=S.att[S.date]||{});
+      if(prev===undefined) delete box[cid]; else box[cid]=prev;
+      render();
+      toast(r && r.error ? saveErrText(r.error) : "مش قادر أحفظ — جرّبي تاني");
     }
-  }catch(e){ (S.att[S.date]=S.att[S.date]||{})[cid]=prev; render(); handleErr(e); }
+  }catch(e){
+    const box = (S.att[S.date]=S.att[S.date]||{});
+    if(prev===undefined) delete box[cid]; else box[cid]=prev;
+    render(); handleErr(e);
+  }
 }
 
 async function confirmDay(){
   try{
     const r = await authed("api_day_confirm",{p_d:S.date});
-    if(r && r.ok){ S.days[S.date]=r.confirmed_at; S.editing=false; render(); toast("اتأكد الحضور "+arTime(r.confirmed_at)); }
-    else { toast("مش قادر أثبّت الحضور — جرّبي تاني"); }
+    if(r && r.ok){ S.days[S.date]={at:r.confirmed_at, holiday:false}; render(); toast("اتقفل اليوم"); }
+    else if(r && r.error==="empty"){ toast("سجّلي طفل واحد الأول"); }
+    else if(r && r.error==="future"){ toast("اليوم ده لسه مجاش"); }
+    else { toast("مش قادر أقفل اليوم — جرّبي تاني"); }
   }catch(e){ handleErr(e); }
 }
 
@@ -1083,7 +1158,8 @@ function ageText(c){
   return parts.length? parts.join(" و ") : "—";
 }
 function reportText(c,d,rec){
-  var out = ["أهلاً ماما "+c.mother, "*متابعة يومية* — "+c.name, "السن: "+ageText(c), "اليوم: "+arDay(d), ""];
+  var hol = !!(S.days[d] && S.days[d].holiday);
+  var out = ["أهلاً ماما "+c.mother, "*متابعة يومية* — "+c.name, "السن: "+ageText(c), "اليوم: "+arDay(d)+(hol?" · إجازة":""), ""];
   var any=false;
   SK.forEach(function(x){
     var r = String(skOf(rec,x.k).r||"").trim(), n = String(skOf(rec,x.k).n||"").trim();
@@ -1652,6 +1728,9 @@ async function doExport(kind){
     let lines = ["اسم الطفل,السن,الأم,الواتساب,حساسية,المصروف,التاريخ,حاضر"];
     const att = d.attendance||[];
     const kids = (d.children||[]).filter(c=>!c.deleted);
+    const isoOfDay = function(x){ const t=String(x||""); const m=t.match(/^(\d{2})-(\d{2})-(\d{4})$/); return m? (m[3]+"-"+m[2]+"-"+m[1]) : t.slice(0,10); };
+    const holDays = {};
+    (d.attendance_days||[]).forEach(function(x){ if(x.holiday) holDays[isoOfDay(x.date)]=true; });
     const snapBy = {};
     (d.payments||[]).forEach(p=>{ if(p.fee_snapshot!=null) snapBy[p.child_id+"|"+p.month]=p.fee_snapshot; });
     if(att.length){
@@ -1662,7 +1741,7 @@ async function doExport(kind){
         const m = String(a.date||"").slice(0,7);
         const snap = c ? snapBy[c.id+"|"+m] : null;
         const feeCell = (snap!=null ? snap : (c?c.fee:""));
-        lines.push([csv(a.child), c?c.age:"", csv(c?c.mother:""), csv(c?c.phone:""), csv(c?c.allergy:""), feeCell, a.date, a.present?"حاضر":"غايب"].join(","));
+        lines.push([csv(a.child), c?c.age:"", csv(c?c.mother:""), csv(c?c.phone:""), csv(c?c.allergy:""), feeCell, a.date, holDays[isoOfDay(a.date)]?"إجازة":(a.present?"حاضر":"غايب")].join(","));
       });
       kids.forEach(c=>{ if(!seen[c.id]) lines.push([csv(c.name), c.age, csv(c.mother), csv(c.phone), csv(c.allergy), c.fee, "", "غايب"].join(",")); });
     } else {
