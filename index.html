@@ -203,6 +203,67 @@ a.btn{text-decoration:none}
 html,body{overflow-x:hidden;width:100%;max-width:100%;position:relative;overscroll-behavior-x:none}
 .kid:active .ph{transform:scale(.97)}
 .ph{transition:transform .08s}
+
+/* --- v2 additions: skills, fees, collectors, hours --- */
+.fgrp{margin:14px 0 6px;font-size:11.5px;font-weight:800;color:#3B7355;letter-spacing:.2px}
+.unit{font-size:11.5px;color:#6B7A6E;font-weight:700;flex:0 0 auto}
+.ageprev{font-size:12px;font-weight:700;color:#3B7355;text-align:right;margin:-4px 0 8px}
+.seg2{display:flex;gap:6px;flex:1;justify-content:flex-end}
+.sg{flex:0 0 64px;height:36px;border-radius:10px;border:1.5px solid #DCE3DC;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#41524A}
+.sg.on{background:#3B7355;border-color:#3B7355;color:#fff}
+.itemrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.itemrow .field{flex:1;min-width:0;font-size:12.5px;padding:8px 9px}
+.rowdel{flex:0 0 30px;height:34px;border-radius:9px;border:1.5px solid #EBD9D3;background:#FCF1EE;color:#B4553F;font-size:17px;line-height:1;font-weight:700}
+.skcard{padding:11px 12px;margin-top:10px}
+.skhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.skhead .lbl{margin:0}
+.skhint{font-size:10.5px;color:#6B7A6E;font-weight:600}
+.skrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #F0EEE7}
+.skrow:first-of-type{border-top:0}
+.skn{font-size:12.5px;font-weight:700;color:#2C3A33;flex:0 0 auto}
+.skseg{display:flex;gap:4px;flex:1;justify-content:flex-end}
+.skb{height:30px;padding:0 7px;border-radius:9px;border:1.5px solid #E3E8E2;background:#fff;font:inherit;font-size:10.5px;font-weight:700;color:#5A6A60;white-space:nowrap}
+.skb.on.g{background:#E7F3EA;border-color:#3B7355;color:#2E5C43}
+.skb.on.m{background:#FCF0DF;border-color:#C98A3B;color:#9A6421}
+.skb.on.r{background:#FCEBE7;border-color:#C0604A;color:#A34A36}
+.hintbar{display:flex;gap:9px;align-items:flex-start;background:#F1F6F2;border:1px solid #DCE7DE;border-radius:12px;padding:10px 12px;margin:10px 0 8px;font-size:12px;line-height:1.6;color:#3B4B41}
+.hintbar b{color:#2E5C43}
+.hintbar svg{flex:0 0 18px;width:18px;height:18px;margin-top:2px;color:#3B7355}
+.hoursline{display:flex;gap:8px;align-items:center;font-size:11.5px;color:#5A6A60;padding:0 4px 8px}
+.hoursline svg{width:15px;height:15px;color:#8A9A8F;flex:0 0 15px}
+.items{margin-top:8px;border-top:1px dashed #E6E2D8;padding-top:7px}
+.itemline{display:flex;align-items:center;gap:7px;font-size:11.5px;padding:4px 0}
+.inm{font-weight:700;color:#33443B;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.itag{font-size:9.5px;font-weight:700;color:#8A6A2E;background:#FBF2E2;border-radius:6px;padding:2px 5px}
+.itag.m{color:#2E5C43;background:#EAF3EC}
+.iamt{font-weight:700;color:#41524A;flex:0 0 auto}
+.irest{color:#A34A36;font-weight:700;flex:0 0 auto}
+.idone{color:#3B7355;font-weight:800;flex:0 0 auto}
+.ipay{height:26px;padding:0 9px;border-radius:8px;border:1.5px solid #3B7355;background:#fff;color:#2E5C43;font:inherit;font-size:10.5px;font-weight:800}
+
+.skrow{display:block;padding:9px 0;border-top:1px solid #F0EEE7}
+.skname{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.skname b{font-size:12.5px;color:#2C3A33}
+.skname span{font-size:10.5px;color:#7C8A80}
+.skseg{display:flex;gap:5px}
+.skseg .skb{flex:1;height:32px;font-size:11px}
+.sknote{width:100%;margin-top:6px;border:1.5px solid #E3E8E2;border-radius:9px;padding:7px 10px;font:inherit;font-size:11.5px;color:#33443B;background:#FCFCFA}
+.sknote::placeholder{color:#A9B3AC}
+
+.cphoto{width:52px;height:52px;border-radius:14px;object-fit:cover;display:block}
+.cphoto.ph0{display:flex;align-items:center;justify-content:center;background:#F1F0EA;color:#9AA79E}
+.cphoto.ph0 svg{width:22px;height:22px}
+
+.ccardhead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.cphoto.big{width:64px;height:64px;border-radius:18px}
+.colrowv{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px solid #E9EDE7;border-radius:11px;padding:9px 11px;margin-bottom:6px}
+.cmeta{display:flex;flex-direction:column}
+.cmeta b{font-size:12.5px;color:#2C3A33}
+.cmeta span{font-size:10.5px;color:#7C8A80}
+.cphone{font-size:12px;font-weight:800;color:#2E5C43;text-decoration:none;direction:ltr}
+.warnbox{background:#FCF1EE;border:1px solid #EFD8D0;color:#A34A36;border-radius:10px;padding:8px 11px;font-size:11.5px;font-weight:700;margin-bottom:8px;text-align:right}
+
+.itemsh{font-size:10.5px;font-weight:800;color:#8A9A8F;margin-bottom:4px;text-align:right}
 </style>
 </head>
 <body>
@@ -253,8 +314,19 @@ const LS_TOKEN = "hadana_session_v1";
 const LS_MSG = "hadana_msg_v1";
 
 /* ---------- state ---------- */
+const SK = [
+  {k:"arabic", label:"اللغة العربية", desc:"التحدث – التعرف على الحروف"},
+  {k:"english", label:"اللغة الإنجليزية", desc:"الكلمات – النطق"},
+  {k:"math", label:"الحساب", desc:"الأعداد – العد"},
+  {k:"motor", label:"المهارات الحركية", desc:"القص – التلوين – التناسق"},
+  {k:"indep", label:"الاستقلالية", desc:"تناول الطعام – استخدام الحمام"},
+  {k:"behavior", label:"السلوك العام", desc:"الالتزام بالقواعد – التعاون"}
+];
+const SK_VALS = ["ممتاز","جيد","يحتاج إلى دعم"];
+const SHIFTS = ["صباحي","مسائي","وسطى"];
 const S = {
   token: null, user: null, nursery: null,
+  collectors: [], feeItems: [], feePays: {},
   children: [], att: {}, days: {}, recs: {}, pays: {},
   tab: "attendance", sel: null, date: todayISO(), month: monthKey(),
   onlyAbsent: false, editing: false, q: "", msg: "", msgPhoto: "", busy: false
@@ -368,7 +440,10 @@ async function refresh(){
   try{
     const from = addDays(S.date, -20);
     const to = addDays(todayISO(), 1);
-    const d = await authed("api_state", {p_from:from, p_to:to, p_month:S.month});
+    const d = await authed("api_state2", {p_from:from, p_to:to, p_month:S.month});
+    S.collectors = d.collectors || [];
+    S.feeItems = d.fee_items || [];
+    S.feePays = {}; (d.fee_pays||[]).forEach(function(x){ S.feePays[x.item_id]=x.amount; });
     S.nursery = d.nursery; S.user = d.user || S.user;
     const allKids = d.children || [];
     S.att={}; (d.att||[]).forEach(a=>{ (S.att[a.d]=S.att[a.d]||{})[a.child_id]=a.present; });
@@ -541,14 +616,14 @@ function viewChildren(){
     '<div class="search">'+I.search+'<input id="q" placeholder="دوّري على طفل أو أم…" value="'+esc(S.q)+'" oninput="onSearch(this.value)"></div>'+
     '<div class="sec"><div class="t">كل الأطفال</div><div class="n">'+list.length+'</div></div>'+
     '<div class="list">'+(list.length ? list.map(c=>
-      '<div class="row" role="button" onclick="editChild(\''+c.id+'\')"><img class="av" alt="" src="'+av(c.av)+'">'+
+      '<div class="row" role="button" onclick="editChild(\''+c.id+'\')">'+avImg(c)+''+
       '<div class="rmeta"><div class="rname">'+esc(c.name)+(c.allergy?' <span class="chip warn">'+esc(c.allergy)+'</span>':'')+'</div>'+
       '<div class="rsub">'+c.age+' سنين · أم: '+esc(c.mother)+'</div></div>'+
       '<div style="color:#C8D1C9">'+I.chev+'</div></div>').join("")
       : '<div class="empty">'+(total? 'مفيش نتايج للبحث':'لسه مفيش أطفال — دوسي «إضافة»')+'</div>')+'</div>'+
     ((S.archived&&S.archived.length)? '<div class="sec"><div class="t">مؤرشفين</div><div class="n">'+S.archived.length+'</div></div>'+
       '<div class="list">'+S.archived.map(c=>
-        '<div class="row"><img class="av" alt="" src="'+av(c.av)+'">'+
+        '<div class="row">'+avImg(c)+''+
         '<div class="rmeta"><div class="rname">'+esc(c.name)+'</div><div class="rsub">أم: '+esc(c.mother)+' · مسجّل خروجه</div></div>'+
         '<button class="btn sm ghost" onclick="archiveChild(\''+c.id+'\', false)">رجّعها</button></div>').join("")+'</div>' : '');
 }
@@ -559,24 +634,168 @@ function onSearch(v){
   const i=el("q"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); }
 }
 
+function arDate(iso){
+  if(!iso) return "";
+  var p=String(iso).slice(0,10).split("-"); if(p.length<3) return String(iso);
+  var d=new Date(+p[0], +p[1]-1, +p[2]);
+  return d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long",year:"numeric"});
+}
+function childCard(id){
+  var c = S.children.find(function(x){return x.id===id;}); if(!c) return;
+  var cols = S.collectors.filter(function(x){return x.child_id===id;});
+  var items = S.feeItems.filter(function(x){return x.child_id===id;});
+  var mtotal = items.filter(function(x){return x.kind!=="once";}).reduce(function(a,x){return a+(x.amount||0);},0);
+  var onces = items.filter(function(x){return x.kind==="once";});
+  var line = function(k,v){ return v? '<div class="pr"><span>'+k+'</span><b>'+esc(v)+'</b></div>' : ''; };
+  var colRows = cols.length ? cols.map(function(x){
+    return '<div class="colrowv"><div class="cmeta"><b>'+esc(x.name)+'</b><span>'+esc(x.relation||"")+'</span></div>'+
+      (x.phone? '<a class="cphone" href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a>' : '')+'</div>';
+  }).join("") : '<div class="hintline" style="text-align:right">مفيش حد متسجل — ضيفي المسموح لهم من «تعديل البيانات».</div>';
+  var feeRows = items.length ? items.map(function(x){
+    return '<div class="itemline"><span class="inm">'+esc(x.name)+'</span><span class="itag'+(x.kind==="once"?"":" m")+'">'+(x.kind==="once"?"مرة واحدة":"شهري")+'</span><span class="iamt">'+fmt(x.amount)+' ج.م</span></div>';
+  }).join("") : '<div class="hintline" style="text-align:right">مفيش مصروفات مضافة.</div>';
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<div class="ccardhead">'+avImg(c,"cphoto big")+'<div><h3 style="margin:0">'+esc(c.name)+'</h3>'+
+      '<div class="rsub">'+ageText(c)+' · '+esc(c.shift||"")+' · دخول '+esc(c.arrival_time||"—")+'</div></div></div>'+
+    '<div class="fgrp">الأهل</div><div class="paysum">'+
+      line("الأم",c.mother+(c.phone?" — "+c.phone:""))+
+      line("الأب",(c.father||"")+(c.father_phone?" — "+c.father_phone:""))+
+      line("وظيفة الأب",c.father_job)+
+      line("إخوات",c.has_siblings?(c.siblings_info||"آه"):"لأ")+
+    '</div>'+
+    '<div class="fgrp">المسموح لهم استلام الطفل</div>'+
+    '<div class="warnbox">ممنوع تسليم الطفل لأي حد مش في القايمة دي.</div>'+colRows+
+    '<div class="fgrp">المصروفات</div>'+feeRows+
+    '<div class="paysum" style="margin-top:8px">'+
+      line("المصروف الشهري",fmt(c.fee||0)+" ج.م")+
+      (mtotal>0? line("مصروفات شهرية إضافية",fmt(mtotal)+" ج.م") : "")+
+      (mtotal>0? line("إجمالي الشهري",fmt((c.fee||0)+mtotal)+" ج.م") : "")+
+      (onces.length? line("مرة واحدة",fmt(onces.reduce(function(a,x){return a+(x.amount||0);},0))+" ج.م") : "")+
+      line("ميعاد الدفع",c.due_day? ("يوم "+c.due_day) : "")+
+      line("أول يوم",arDate(c.start_date))+
+    '</div>'+
+    '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="closeSheet();editChild(\''+c.id+'\')">تعديل البيانات</button>'+
+    '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إغلاق</button></div>'+
+    '</div></div>';
+}
 function editChild(id){
-  const c = id ? S.children.find(x=>x.id===id) : {id:null,name:"",age:3,mother:"",phone:"",allergy:"",fee:""};
-  if(!c) return;
-  const f=(k,v,opt)=>'<div class="frow"><span class="lbl">'+k+'</span><input class="field" id="f_'+v[0]+'" value="'+esc(v[1])+'" '+(v[2]||"")+'></div>';
+  const c = id ? S.children.find(x=>x.id===id) : null;
+  const v = function(k,def){ return (c && c[k]!=null && c[k]!=="") ? c[k] : (def||""); };
+  const f=(k,key,val,opt)=>'<div class="frow"><span class="lbl">'+k+'</span><input class="field" id="f_'+key+'" value="'+esc(val)+'" '+(opt||"")+'></div>';
+  const cols = id ? S.collectors.filter(x=>x.child_id===id) : [];
+  const fees = id ? S.feeItems.filter(x=>x.child_id===id) : [];
+  const shiftOpts = SHIFTS.map(function(x){ return '<option value="'+x+'"'+(v("shift","صباحي")===x?" selected":"")+'>'+x+'</option>'; }).join("");
+  const dueOpts = '<option value="">—</option>'+Array.from({length:31},function(_,i){ var dd=i+1; return '<option value="'+dd+'"'+(String(v("due_day",""))===String(dd)?" selected":"")+'>'+dd+'</option>'; }).join("");
   el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
     '<h3>'+(id?"تعديل بيانات "+esc(c.name):"إضافة طفل جديد")+'</h3>'+
-    f("اسم الطفل",["name",c.name,'autocomplete="off" maxlength="80"'])+
-    f("السن",["age",c.age,'type="number" inputmode="numeric" min="1" max="9"'])+
-    f("اسم الأم",["mother",c.mother,'maxlength="80"'])+
-    f("رقم واتساب الأم",["phone",c.phone,'type="tel" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx"'])+
-    f("حساسية أو ملاحظة صحية",["allergy",c.allergy,'maxlength="300" placeholder="اختياري"'])+
-    f("المصروف الشهري (ج.م)",["fee",c.fee,'type="number" inputmode="numeric"'])+
+    (id?'<button class="btn ghost" style="width:100%;height:38px;margin:-4px 0 8px" onclick="childCard(\''+c.id+'\')">بطاقة الطفل</button>':'')+
+    '<div class="fgrp">بيانات الطفل</div>'+
+    f("اسم الطفل","name",v("name"),'autocomplete="off" maxlength="80"')+
+    '<div class="frow"><span class="lbl">السن</span><div style="display:flex;gap:6px;align-items:center">'+
+      '<input class="field" id="f_ay" type="number" inputmode="numeric" min="0" max="12" value="'+esc(String(v("age_years",3)))+'" style="flex:1" oninput="agePreview()">'+
+      '<span class="unit">سنين</span>'+
+      '<input class="field" id="f_am" type="number" inputmode="numeric" min="0" max="11" value="'+esc(String(v("age_months",0)))+'" style="flex:1" oninput="agePreview()">'+
+      '<span class="unit">شهور</span></div></div>'+
+    '<div class="ageprev" id="ageprev"></div>'+
+    '<div class="frow"><span class="lbl">صورة الطفل</span><div style="display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end">'+
+      '<div id="cphotobox">'+ (v("photo")? '<img class="cphoto" src="'+esc(safePhoto(v("photo")))+'">' : '<div class="cphoto ph0">'+I.cam+'</div>') +'</div>'+
+      '<label class="btn sm ghost" style="height:36px;display:flex;align-items:center;cursor:pointer">اختيار صورة'+
+      '<input type="file" accept="image/*" style="display:none" onchange="onChildPhoto(this)"></label>'+
+    '</div></div>'+
+    '<input type="hidden" id="f_photo" value="'+esc(safePhoto(v("photo")))+'">'+
+    f("اسم الأم","mother",v("mother"),'maxlength="80"')+
+    f("رقم واتساب الأم","phone",v("phone"),'type="tel" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx"')+
+    '<div class="fgrp">الأب</div>'+
+    f("اسم الأب","father",v("father"),'maxlength="80" placeholder="اختياري"')+
+    f("رقم واتساب الأب","father_phone",v("father_phone"),'type="tel" inputmode="tel" maxlength="20" placeholder="اختياري"')+
+    f("وظيفة الأب","father_job",v("father_job"),'maxlength="80" placeholder="اختياري"')+
+    '<div class="fgrp">الإخوات</div>'+
+    '<div class="frow"><span class="lbl">عنده إخوات في الحضانة؟</span><div class="seg2">'+
+      '<button class="sg '+(v("has_siblings",false)===true?"on":"")+'" id="sib_y" onclick="sibSet(true)">آه</button>'+
+      '<button class="sg '+(v("has_siblings",false)===false?"on":"")+'" id="sib_n" onclick="sibSet(false)">لأ</button></div></div>'+
+    '<input type="hidden" id="f_has_siblings" value="'+(v("has_siblings",false)===true?"1":"0")+'">'+
+    '<div class="frow" id="sibrow" style="'+(v("has_siblings",false)===true?"":"display:none")+'"><span class="lbl">عددهم وأسماؤهم</span>'+
+      '<input class="field" id="f_siblings_info" value="'+esc(v("siblings_info"))+'" maxlength="300" placeholder="مثال: ٢ — يوسف ومالك"></div>'+
+    '<div class="fgrp">الحضانة</div>'+
+    '<div class="frow"><span class="lbl">الفترة</span><select class="field" id="f_shift">'+shiftOpts+'</select></div>'+
+    f("ميعاد دخوله الحضانة","arrival_time",v("arrival_time"),'type="time"')+
+    '<div class="frow"><span class="lbl">ميعاد الدفع (يوم الشهر)</span><select class="field" id="f_due_day">'+dueOpts+'</select></div>'+
+    f("أول يوم في الحضانة","start_date",v("start_date"),'type="date"')+
+    f("حساسية أو ملاحظة صحية","allergy",v("allergy"),'maxlength="300" placeholder="اختياري"')+
+    '<div class="fgrp">المصروف الشهري (ج.م)</div>'+
+    f("المصروف الشهري","fee",v("fee"),'type="number" inputmode="numeric" placeholder="0"')+
+    '<div class="fgrp">المسموح لهم استلام الطفل</div>'+
+    '<div class="hintline" style="text-align:right;margin:-2px 0 6px">ممنوع تسليم الطفل لأي حد مش مكتوب هنا — دي قايمة الاستلام.</div>'+
+    '<div id="collist"></div>'+
+    '<button class="btn ghost" style="width:100%;height:40px;margin-top:6px" onclick="addColRow()">+ إضافة شخص</button>'+
+    '<div class="fgrp">مصروفات أخرى</div>'+
+    '<div class="hintline" style="text-align:right;margin:-2px 0 6px">كتب، يونيفورم، متابعة، أو أي مصروف تاني. الشهري بيتضاف كل شهر، والمرة الواحدة بتتحسب مرة.</div>'+
+    '<div id="feelist"></div>'+
+    '<button class="btn ghost" style="width:100%;height:40px;margin-top:6px" onclick="addFeeRow()">+ إضافة مصروف</button>'+
+    '<div class="qrow" style="margin-top:6px"><button class="q" onclick="quickFee(\'كتب\')">كتب</button><button class="q" onclick="quickFee(\'يونيفورم\')">يونيفورم</button><button class="q" onclick="quickFee(\'متابعة\')">متابعة</button></div>'+
     '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="saveChild('+(id?"'"+c.id+"'":"null")+')">حفظ</button>'+
     '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
     (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px" onclick="archiveChild(\''+c.id+'\', true)">سجّلت خروجها (أرشفة)</button>':'')+
     (id?'<button class="btn ghost" style="width:100%;margin-top:8px;height:40px;color:#B4553F" onclick="delChild(\''+c.id+'\')">إخفاء الطفل</button>':'')+
     (id?'<div class="hintline" style="text-align:right;margin-top:4px">الإخفاء بيشيل الطفل من القوايم بس بياناته ومدفوعاته بتفضل محفوظة. لو الطفل ساب الحضانة استخدمي «سجّلت خروجها».</div>':'')+
     '</div></div>';
+  cols.forEach(function(x){ addColRow(x); });
+  fees.forEach(function(x){ addFeeRow(x); });
+  agePreview();
+}
+function onChildPhoto(inp){
+  var f = inp.files && inp.files[0]; if(!f) return;
+  compressImage(f, function(data){
+    var h = el("f_photo"); if(h) h.value = data;
+    var box = el("cphotobox");
+    if(box) box.innerHTML = '<img class="cphoto" src="'+data+'">';
+  });
+}
+function agePreview(){
+  var y=el("f_ay"), m=el("f_am"), out=el("ageprev");
+  if(!y||!m||!out) return;
+  var yy=parseInt(y.value)||0, mm=parseInt(m.value)||0;
+  var parts=[];
+  if(yy>0) parts.push(arNum(yy)+" "+(yy===1?"سنة":yy===2?"سنتين":yy<=10?"سنين":"سنة"));
+  if(mm>0) parts.push(arNum(mm)+" "+(mm===1?"شهر":mm===2?"شهرين":mm<=10?"شهور":"شهر"));
+  out.textContent = parts.length? "السن: "+parts.join(" و ") : "السن: اكتبي السنين والشهور";
+}
+function arNum(n){ return String(n); }
+function sibSet(on){
+  var h=el("f_has_siblings"), y=el("sib_y"), n=el("sib_n"), r=el("sibrow");
+  if(h) h.value = on?"1":"0";
+  if(y) y.className = "sg"+(on?" on":"");
+  if(n) n.className = "sg"+(!on?" on":"");
+  if(r) r.style.display = on?"":"none";
+}
+function addColRow(x){
+  x = x || {};
+  var box=el("collist"); if(!box) return;
+  var d=document.createElement("div");
+  d.className="itemrow colrow";
+  d.innerHTML='<input class="field i_name" placeholder="الاسم" value="'+esc(x.name||"")+'" maxlength="80">'+
+    '<input class="field i_phone" placeholder="الرقم" inputmode="tel" value="'+esc(x.phone||"")+'" maxlength="20">'+
+    '<input class="field i_rel" placeholder="صلة القرابة" value="'+esc(x.relation||"")+'" maxlength="40">'+
+    '<button class="rowdel" aria-label="حذف" onclick="this.parentNode.remove()">×</button>';
+  box.appendChild(d);
+}
+function addFeeRow(x){
+  x = x || {};
+  var box=el("feelist"); if(!box) return;
+  var d=document.createElement("div");
+  d.className="itemrow feerow";
+  d.setAttribute("data-id", x.id||"");
+  d.innerHTML='<input class="field i_name" placeholder="اسم المصروف" value="'+esc(x.name||"")+'" maxlength="60">'+
+    '<input class="field i_amt" placeholder="المبلغ" type="number" inputmode="numeric" value="'+esc(String(x.amount==null?"":x.amount))+'" style="max-width:92px">'+
+    '<select class="field i_kind" style="max-width:104px"><option value="monthly"'+(x.kind!=="once"?" selected":"")+'>شهري</option><option value="once"'+(x.kind==="once"?" selected":"")+'>مرة واحدة</option></select>'+
+    '<button class="rowdel" aria-label="حذف" onclick="this.parentNode.remove()">×</button>';
+  box.appendChild(d);
+}
+function quickFee(name){
+  var box=el("feelist"); if(!box) return;
+  var rows=box.querySelectorAll(".feerow");
+  for(var i=0;i<rows.length;i++){ var nm=rows[i].querySelector(".i_name"); if(nm && nm.value.trim()===name){ nm.focus(); return; } }
+  addFeeRow({name:name,kind:"once"});
 }
 function closeSheet(){ el("sheetRoot").innerHTML=""; }
 
@@ -585,13 +804,30 @@ async function saveChild(id){
   const name=g("name"), mother=g("mother"), phone=normPhone(g("phone"));
   const pf = el("f_phone"); if(pf) pf.value = phone;
   if(!name||!mother||!phone){ toast("الاسم واسم الأم والرقم لازم"); return; }
-  const age=Math.max(1,Math.min(9,parseInt(g("age"))||3));
-  const feeRaw=String(g("fee")||"").trim();
-  if(!id && feeRaw===""){ toast("اكتبي المصروف الشهري"); return; }
-  const fee=Math.max(0,parseInt(feeRaw)||0);
+  const ay=Math.max(0,Math.min(12,parseInt(g("ay"))||0));
+  const am=Math.max(0,Math.min(11,parseInt(g("am"))||0));
+  const fee=Math.max(0,parseInt(g("fee"))||0);
+  const dueRaw=g("due_day"); const due = dueRaw? Math.max(1,Math.min(31,parseInt(dueRaw)||1)) : null;
+  const startRaw=g("start_date")||"";
+  const cols=[]; Array.prototype.forEach.call(document.querySelectorAll(".colrow"),function(r){
+    const n=r.querySelector(".i_name").value.trim(), ph=r.querySelector(".i_phone").value.trim(), rl=r.querySelector(".i_rel").value.trim();
+    if(n) cols.push({name:n,phone:ph,relation:rl});
+  });
+  const fees=[]; Array.prototype.forEach.call(document.querySelectorAll(".feerow"),function(r){
+    const n=r.querySelector(".i_name").value.trim(), a=parseInt(r.querySelector(".i_amt").value)||0, k=r.querySelector(".i_kind").value;
+    const fid=r.getAttribute("data-id")||"";
+    if(n) fees.push({id:fid,name:n,amount:Math.max(0,a),kind:(k==="once"?"once":"monthly")});
+  });
   try{
-    const r = await authed("api_child_save",{p_id:id||null,p_name:name,p_age:age,p_mother:mother,p_phone:phone,p_allergy:g("allergy"),p_fee:fee,p_av:(id?0:(1+Math.floor(Math.random()*22)))});
+    const r = await authed("api_child_save2",{p_id:id||null,p_name:name,p_age_years:ay,p_age_months:am,
+      p_mother:mother,p_phone:phone,p_father:g("father"),p_father_phone:normPhone(g("father_phone")),p_father_job:g("father_job"),
+      p_has_siblings:(g("has_siblings")==="1"),p_siblings_info:g("siblings_info"),p_shift:(g("shift")||"صباحي"),
+      p_arrival_time:g("arrival_time"),p_due_day:due,p_start_date:(startRaw||null),p_allergy:g("allergy"),p_fee:fee,p_photo:(el("f_photo")?el("f_photo").value:""),
+      p_av:(id?0:(1+Math.floor(Math.random()*22)))});
     if(!r || !r.ok){ toast(saveErrText(r && r.error)); return; }
+    const cid = (r.child && r.child.id) || id;
+    const r2 = await authed("api_child_extras_set",{p_child_id:cid,p_collectors:cols,p_fees:fees});
+    if(!r2 || !r2.ok){ toast(saveErrText(r2 && r2.error)); }
     closeSheet();
     await refresh();
     toast(id?"اتحفظت التعديلات":"اتضاف الطفل");
@@ -648,17 +884,19 @@ function viewAttendance(){
   const grid = S.children.length===0
     ? '<div class="empty" style="grid-column:1/-1">لسه مفيش أطفال — ضيفيهم من تاب «الأطفال»</div>'
     : (!hasRecords
-      ? '<div class="empty" style="grid-column:1/-1">'+(isToday?'محدش سجّل الحضور النهارده لسه':'محدش سجّل الحضور اليوم ده')+' — دوسي على الطفل اللي جه</div>'
+      ? '<div class="empty" style="grid-column:1/-1">'+(isToday?'محدش سجّل الحضور النهارده لسه':'محدش سجّل الحضور اليوم ده')+'</div>'
       : (kids.length ? kids.map(c=>{
       const on = a[c.id]===true;
       return '<button class="kid '+(on?"":"abs")+'" aria-label="'+esc(c.name)+'" onclick="toggleAtt(\''+c.id+'\')">'+
-        '<div class="ph"><img src="'+av(c.av)+'">'+
+        '<div class="ph">'+avImg(c,'')+''+
         '<div class="badge '+(on?"y":"n")+'">'+(on?I.check:I.x)+'</div></div>'+
         '<div class="kn">'+esc(c.name.split(" ")[0])+'</div></button>';
     }).join("") : '<div class="empty">كل الأطفال متسجلين حاضرين</div>'));
 
-  return header("الحضور", arDay(d))+
+  return header("الحضور", arDay(d), '<button class="btn sm ghost" onclick="openHours()" aria-label="مواعيد الحضانة">'+I.edit+'مواعيد</button>')+
     dateStrip()+
+    '<div class="hintbar">'+I.check+'<span><b>دوسي على صورة الطفل</b> اللي جه النهارده. الصورة بتبقى خضرا ومعاها علامة ✓ لما يتحسب حاضر، والحمرا معناها غايب. في آخر اليوم دوسي «تأكيد حضور اليوم».</span></div>'+
+    (hoursLine()? '<div class="hoursline">'+I.sun+'<span>مواعيد الحضانة: '+hoursLine()+'</span></div>':'')+
     '<div class="card sum">'+
       '<div class="r2" style="justify-content:space-between;align-items:flex-end">'+
         '<div class="cl" style="padding-bottom:7px">حضر '+(isToday?"النهارده":"اليوم ده")+'</div>'+
@@ -712,17 +950,101 @@ async function confirmDay(){
 }
 
 /* ================= child's day ================= */
-function recOf(cid,d){ return S.recs[d+"|"+cid] || {eat:false,sleep:false,toilet:false,note:"",photo:"",has_photo:false}; }
+function recOf(cid,d){ return S.recs[d+"|"+cid] || {eat:false,sleep:false,toilet:false,note:"",photo:"",has_photo:false,sk:{},teacher:""}; }
 
-function reportText(c,d,rec){
-  return "أهلاً ماما "+c.mother+"\n"+
-    "تقرير "+c.name+" النهارده ("+arDay(d)+"):\n"+
-    "- أكل: "+(rec.eat?"اتغدى تمام":"لسه")+"\n"+
-    "- نوم: "+(rec.sleep?"نام كويس":"لسه")+"\n"+
-    "- حمام: "+(rec.toilet?"تمام":"لسه")+"\n"+
-    (rec.note?"- ملاحظة: "+rec.note+"\n":"")+
-    S.nursery.name;
+function ageText(c){
+  var y=Number(c.age_years||0), m=Number(c.age_months||0);
+  var parts=[];
+  if(y>0) parts.push(y+" "+(y===1?"سنة":y===2?"سنتين":y<=10?"سنين":"سنة"));
+  if(m>0) parts.push(m+" "+(m===1?"شهر":m===2?"شهرين":m<=10?"شهور":"شهر"));
+  return parts.length? parts.join(" و ") : "—";
 }
+function reportText(c,d,rec){
+  var out = ["أهلاً ماما "+c.mother, "*متابعة يومية* — "+c.name, "السن: "+ageText(c), "اليوم: "+arDay(d), ""];
+  var any=false;
+  SK.forEach(function(x){
+    var r = String(skOf(rec,x.k).r||"").trim(), n = String(skOf(rec,x.k).n||"").trim();
+    if(n === r) n = "";
+    if(!r && !n) return;
+    any=true;
+    out.push(x.label+": "+(r||"—"));
+    if(n) out.push("   ملاحظة: "+n);
+  });
+  if(any) out.push("");
+  if(rec.note){ out.push("ملاحظات عامة: "+rec.note); }
+  if(rec.teacher){ out.push("توقيع المعلمة: "+rec.teacher); }
+  out.push("");
+  out.push(S.nursery.name);
+  return out.join("\n");
+}
+function skOf(rec,k){ return (rec.sk && rec.sk[k]) || {}; }
+function skillsCard(rec){
+  var rows = SK.map(function(x){
+    var cur = skOf(rec,x.k).r || "";
+    var seg = SK_VALS.map(function(v){
+      var cls = "skb"+(cur===v?" on":"")+(v==="ممتاز"?" g":v==="جيد"?" m":" r");
+      return '<button class="'+cls+'" onclick="setSkill(\''+x.k+'\',\''+v+'\')">'+v+'</button>';
+    }).join("");
+    var note = skOf(rec,x.k).n || "";
+    return '<div class="skrow"><div class="skname"><b>'+x.label+'</b><span>'+x.desc+'</span></div>'+
+      '<div class="skseg">'+seg+'</div>'+
+      '<input class="sknote" placeholder="ملاحظات على '+x.label+'" value="'+esc(note)+'" maxlength="200" onchange="setSkillNote(\''+x.k+'\',this.value)"></div>';
+  }).join("");
+  return '<div class="card skcard"><div class="skhead"><span class="lbl">تقييم المهارات</span>'+
+    '<span class="skhint">اضغطي على التقييم — بيتحفظ لوحده</span></div>'+rows+'</div>';
+}
+async function setSkill(k,v){
+  var rec = recOf(S.sel, S.date);
+  var cur = skOf(rec,k).r || "";
+  var sk = Object.assign({}, rec.sk||{});
+  sk[k] = Object.assign({}, sk[k]||{}, {r: (cur===v? "" : v)});
+  var ok = await saveRec({sk:sk});
+  if(ok) render();
+}
+async function setSkillNote(k,v){
+  var rec = recOf(S.sel, S.date);
+  var sk = Object.assign({}, rec.sk||{});
+  sk[k] = Object.assign({}, sk[k]||{}, {n: String(v||"").slice(0,200)});
+  await saveRec({sk:sk});
+}
+function setTeacher(v){
+  var c = S.children.find(x=>x.id===S.sel); if(!c) return;
+  clearTimeout(window.__tt2);
+  window.__tt2=setTimeout(async function(){ await saveRecAt(c.id,S.date,{teacher:String(v||"").slice(0,80)}); },700);
+}
+function avImg(c,cls){
+  var ph = c && c.photo ? safePhoto(c.photo) : "";
+  return '<img class="'+(cls||"av")+'" alt="" src="'+(ph||av(c&&c.av))+'">';
+}
+function openHours(){
+  var h = (S.nursery && S.nursery.hours) || {};
+  var row = function(title,k1,k2){
+    return '<div class="frow"><span class="lbl">'+title+'</span><div style="display:flex;gap:6px">'+
+      '<input class="field" id="h_'+k1+'" type="time" value="'+esc(h[k1]||"")+'" style="flex:1">'+
+      '<input class="field" id="h_'+k2+'" type="time" value="'+esc(h[k2]||"")+'" style="flex:1"></div></div>';
+  };
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<h3>مواعيد الحضانة</h3>'+
+    '<div class="hintline" style="text-align:right;margin-bottom:8px">حددي بداية ونهاية كل فترة. المواعيد دي بتظهر في شاشة الحضور.</div>'+
+    row("صباحي","am_start","am_end")+row("مسائي","pm_start","pm_end")+row("وسطى","mid_start","mid_end")+
+    '<div class="f2" style="margin-top:14px"><button class="btn full" style="height:46px" onclick="saveHours()">حفظ</button>'+
+    '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
+    '</div></div>';
+}
+async function saveHours(){
+  var g=function(k){ var e=el("h_"+k); return e? e.value : ""; };
+  var r = await authed("api_hours_save",{p_am_start:g("am_start"),p_am_end:g("am_end"),p_pm_start:g("pm_start"),p_pm_end:g("pm_end"),p_mid_start:g("mid_start"),p_mid_end:g("mid_end")});
+  if(!r || !r.ok){ toast(saveErrText(r && r.error)); return; }
+  closeSheet(); await refresh(); toast("المواعيد اتحفظت");
+}
+function hoursLine(){
+  var h = (S.nursery && S.nursery.hours) || {};
+  var parts = [["صباحي",h.am_start,h.am_end],["مسائي",h.pm_start,h.pm_end],["وسطى",h.mid_start,h.mid_end]]
+    .filter(function(x){ return x[1] && x[2]; })
+    .map(function(x){ return x[0]+" <span dir=\"ltr\" style=\"unicode-bidi:isolate\">"+arHM(x[1])+"–"+arHM(x[2])+"</span>"; });
+  return parts.length? parts.join(" · ") : "";
+}
+function arHM(t){ return String(t||"").replace(/^0/,""); }
 
 function viewDay(){
   const c = S.children.find(x=>x.id===S.sel) || S.children[0];
@@ -730,24 +1052,24 @@ function viewDay(){
   const rec = recOf(c.id, S.date);
   if(rec.has_photo && !safePhoto(rec.photo)) loadPhoto(c.id, S.date);
   const present = attFor(S.date)[c.id];
-  const strip = S.children.map(x=>'<button class="sitem '+(x.id===c.id?"on":"")+'" onclick="pickChild(\''+x.id+'\')"><img alt="" src="'+av(x.av)+'">'+esc(x.name.split(" ")[0])+'</button>').join("");
-  return header("اليوم", esc(c.name)+' · أم: '+esc(c.mother),
+  const strip = S.children.map(x=>'<button class="sitem '+(x.id===c.id?"on":"")+'" onclick="pickChild(\''+x.id+'\')">'+avImg(x,'')+esc(x.name.split(" ")[0])+'</button>').join("");
+  return header("اليوم", esc(c.name)+' · '+ageText(c)+' · أم: '+esc(c.mother),
       '<span class="chip '+(present?"ok":"soft")+'">'+(present?"حاضر":"غايب")+'</span>')+
     '<div class="dstrip small">'+dayPickerStrip()+'</div>'+
     '<div class="strip">'+strip+'</div>'+
     '<div class="sec"><div class="t">سجّل يوم الطفل</div><div class="n">بيتحفظ على السيرفر</div></div>'+
-    tg("eat","أكل",rec.eat,"اتغدى تمام",I.food,"#FCF0DF","#C98A3B")+
-    tg("sleep","نوم",rec.sleep,"نام كويس",I.moon,"#EDEAF7","#7C6BB5")+
-    tg("toilet","حمام",rec.toilet,"تمام",I.drop,"#E4F0F3","#4E8DA1")+
+    skillsCard(rec)+
     '<div class="card" style="display:flex;gap:9px;padding:9px;margin-top:0">'+
       (safePhoto(rec.photo)
         ? '<div style="position:relative;flex:0 0 60px"><img class="thumb" src="'+esc(safePhoto(rec.photo))+'"><button class="st late" style="position:absolute;top:-6px;left:-6px" onclick="clearPhoto()">مسح</button></div>'
         : (rec.has_photo
           ? '<div style="position:relative;flex:0 0 60px"><div class="thumb" style="background:#EFE7DA"></div></div>'
           : '<label class="photo-add">'+I.cam+'<span>صورة</span><input type="file" accept="image/*" style="display:none" onchange="onDayPhoto(this)"></label>'))+
-      '<div style="flex:1;min-width:0"><span class="lbl">ملاحظة للأم</span><span class="lbl" id="notecount" style="float:left;font-weight:600">'+String((rec.note||"").length)+'/300</span>'+
-      '<textarea class="field" id="note" rows="2" maxlength="300" style="font-size:12.5px;padding:9px 11px" placeholder="اكتبي أي حاجة حصلت النهارده…" oninput="setNote(this.value)">'+esc(rec.note)+'</textarea></div>'+
+      '<div style="flex:1;min-width:0"><span class="lbl">ملاحظات عامة</span><span class="lbl" id="notecount" style="float:left;font-weight:600">'+String((rec.note||"").length)+'/300</span>'+
+      '<textarea class="field" id="note" rows="2" maxlength="300" style="font-size:12.5px;padding:9px 11px" placeholder="ملاحظات عامة للأم عن يوم الطفل…" oninput="setNote(this.value)">'+esc(rec.note)+'</textarea></div>'+
     '</div>'+
+    '<div class="card" style="display:flex;gap:9px;padding:9px;margin-top:10px;align-items:center"><span class="lbl" style="flex:0 0 auto;margin:0">توقيع المعلمة</span>'+
+      '<input class="field" id="teacher" value="'+esc(rec.teacher||"")+'" maxlength="80" placeholder="اسم المعلمة" oninput="setTeacher(this.value)" style="flex:1;font-size:12.5px;padding:8px 11px"></div>'+
     '<div class="card" style="overflow:hidden;margin-top:10px"><div class="wahead"><div class="wic">'+I.wa+'</div>هيتبعت على '+esc(c.phone)+'<span class="tag">واتساب</span></div>'+
       '<div class="bubble" id="bub" style="margin:0 10px 9px">'+esc(reportText(c,S.date,rec))+'</div></div>'+
     '<div style="margin-top:10px"><button class="btn full" id="sendReport" onclick="sendReport(\''+c.id+'\')">'+I.wa+'ابعت التقرير للأم</button></div>'+
@@ -780,7 +1102,7 @@ async function saveRecAt(cid,d,patch){
   const rec = Object.assign({}, prev, p);
   S.recs[key]=rec;
   try{
-    const r = await authed("api_day_save",{p_child_id:cid, p_d:d, p_eat:!!rec.eat, p_sleep:!!rec.sleep, p_toilet:!!rec.toilet, p_note:rec.note||"", p_photo:rec.photo||""});
+    const r = await authed("api_day_save2",{p_child_id:cid, p_d:d, p_eat:!!rec.eat, p_sleep:!!rec.sleep, p_toilet:!!rec.toilet, p_note:rec.note||"", p_photo:rec.photo||"", p_sk:(rec.sk||{}), p_teacher:rec.teacher||""});
     if(!r || !r.ok){ S.recs[key]=prev; toast(saveErrText(r && r.error)); return false; }
     return true;
   }catch(e){ S.recs[key]=prev; handleErr(e); return false; }
@@ -979,6 +1301,55 @@ function monthKids(){
 function monthNav(){
   return '<div class="mnav"><button onclick="monthShift(-1)" aria-label="الشهر السابق">›</button><button onclick="monthShift(1)" aria-label="الشهر الجاي">‹</button></div>';
 }
+function itemsOf(cid){ return (S.feeItems||[]).filter(function(x){ return x.child_id===cid; }); }
+function itemPaid(id){ return Math.max(0, Number((S.feePays||{})[id]||0)); }
+function monthlyItemsTotal(cid){ return itemsOf(cid).filter(function(x){ return x.kind!=="once"; }).reduce(function(a,x){ return a+(x.amount||0); },0); }
+function dueOf(c){ return feeOf(c); }
+function gotOf(c){ return collectedOf(c); }
+function fullOf(c){ var dd=dueOf(c); if(!(dd>0)) return false; return gotOf(c)>=dd; }
+function itemLines(c){
+  var it=itemsOf(c.id); if(!it.length) return "";
+  return '<div class="items"><div class="itemsh">مصروفات أخرى — كل واحد بيتحصّل لوحده</div>'+it.map(function(x){
+    var due=(x.amount||0), got=Math.min(due,itemPaid(x.id)), rest=Math.max(0,due-got);
+    var tag = x.kind==="once" ? '<span class="itag">مرة واحدة</span>' : '<span class="itag m">شهري</span>';
+    var right = rest<=0
+      ? '<span class="idone">مدفوع</span>'
+      : '<span class="irest">باقي '+fmt(rest)+'</span><button class="ipay" onclick="openItemPay(\''+x.id+'\')">تحصيل</button>';
+    return '<div class="itemline"><span class="inm">'+esc(x.name)+'</span>'+tag+'<span class="iamt">'+fmt(due)+' ج.م</span>'+right+'</div>';
+  }).join("")+'</div>';
+}
+async function settleMonthlyItems(cid, on){
+  var its = itemsOf(cid).filter(function(x){ return x.kind!=="once"; });
+  for(var i=0;i<its.length;i++){
+    var it=its[i];
+    var amt = on ? (it.amount||0) : 0;
+    try{ await authed("api_fee_item_pay",{p_item_id:it.id,p_month:S.month,p_amount:amt}); S.feePays[it.id]=amt; }catch(e){}
+  }
+}
+async function openItemPay(itemId){
+  var it=(S.feeItems||[]).filter(function(x){ return x.id===itemId; })[0]; if(!it) return;
+  var due=it.amount||0, got=Math.min(due,itemPaid(itemId)), rest=Math.max(0,due-got);
+  el("sheetRoot").innerHTML='<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="in">'+
+    '<h3>تحصيل: '+esc(it.name)+'</h3>'+
+    '<div class="paysum"><div class="pr"><span>المطلوب</span><b>'+fmt(due)+' ج.م</b></div>'+
+      (got>0?'<div class="pr"><span>اتدفع قبل كده</span><b>'+fmt(got)+' ج.م</b></div>':'')+
+      (got>0?'<div class="pr"><span>الباقي</span><b>'+fmt(rest)+' ج.م</b></div>':'')+'</div>'+
+    '<div class="frow"><span class="lbl">المبلغ اللي اتحصّل دلوقتي</span><input class="field" id="itemamt" type="number" inputmode="numeric" min="0" value="'+rest+'"></div>'+
+    '<div class="f2" style="margin-top:8px"><button class="btn full" style="height:46px" onclick="confirmItemPay(\''+itemId+'\')">تأكيد</button>'+
+    '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div></div></div>';
+}
+async function confirmItemPay(itemId){
+  var it=(S.feeItems||[]).filter(function(x){ return x.id===itemId; })[0]; if(!it) return;
+  var inp=el("itemamt"); if(!inp) return;
+  var add=Math.round(Number(inp.value||0)); if(!isFinite(add)||add<0){ toast("اكتبي مبلغ صحيح"); return; }
+  var due=it.amount||0, next=Math.min(due, itemPaid(itemId)+add);
+  var prev=(S.feePays||{})[itemId];
+  closeSheet(); S.feePays[itemId]=next; render();
+  try{
+    var r=await authed("api_fee_item_pay",{p_item_id:itemId,p_month:S.month,p_amount:next});
+    if(!r||!r.ok){ S.feePays[itemId]=prev; render(); toast(saveErrText(r && r.error)); }
+  }catch(e){ S.feePays[itemId]=prev; render(); handleErr(e); }
+}
 function viewPayments(){
   const kids = monthKids();
   if(!kids.length){
@@ -987,15 +1358,16 @@ function viewPayments(){
       '<div class="hintline" style="margin-top:6px">مفيش أطفال مسجّلين في الشهر ده.</div></div>';
   }
   const total = kids.length;
-  const sum = kids.reduce((a,c)=>a+feeOf(c),0);
+  const sum = kids.reduce((a,c)=>a+dueOf(c),0);
   const archivedIds = Object.keys(S.pays||{}).filter(function(id){ return !kids.some(function(c){return c.id===id;}); });
   const archivedGot = archivedIds.reduce(function(a,id){ return a + Math.max(0, Number(S.pays[id]||0)); }, 0);
-  const paid = kids.reduce((a,c)=>a+collectedOf(c),0) + archivedGot;
+  const paid = kids.reduce((a,c)=>a+gotOf(c),0) + archivedGot;
   const late = sum-paid;
   const pct = sum? Math.round(paid*100/sum):0;
-  const paidCount = kids.filter(isFullPaid).length;
+  const paidCount = kids.filter(fullOf).length;
   const rowHtml = c=>{
-    const fee = feeOf(c), got = collectedOf(c), full = isFullPaid(c), part = !full && got>0, nofee = !(fee>0);
+    const fee = dueOf(c), got = gotOf(c), full = fullOf(c), part = !full && got>0, nofee = !(fee>0);
+    const hasItems = itemsOf(c.id).length>0;
     const wa = '<a class="rbtn" href="'+esc(waLink(c.phone, remindText(c)))+'" target="_blank" rel="noopener">'+I.wa+'تذكير واتساب</a>';
     const body = nofee
       ? '<div class="payinfo">بدون مصروف شهري</div>'
@@ -1007,23 +1379,25 @@ function viewPayments(){
         '<div class="payrow">'+wa+'<button class="ubtn" onclick="undoPay(\''+c.id+'\')">تراجع</button></div>'
       : '<div class="payact"><button class="paybtn" onclick="openPayAmount(\''+c.id+'\')" aria-label="تسجيل الدفع">'+IC_CHECK+'<span>تم الدفع</span></button></div>'+
         '<div class="remind">'+wa+'</div>';
-    return '<div class="pay '+(full?"":"late")+'"><div class="pmain"><img class="av" src="'+av(c.av)+'">'+
+    return '<div class="pay '+(full?"":"late")+'"><div class="pmain">'+avImg(c)+''+
       '<div class="rmeta"><div class="pn" style="font-size:13.5px;font-weight:700">'+esc(c.name)+'</div><div class="rsub" style="font-size:10.5px">أم: '+esc(c.mother)+'</div></div>'+
-      '<div class="amt"><div class="av2">'+fmt(feeOf(c))+' <span>ج.م</span></div></div></div>'+
-      body+'</div>';
+      '<div class="amt"><div class="av2">'+fmt(dueOf(c))+' <span>ج.م</span></div></div></div>'+
+      body+(hasItems?itemLines(c):'')+'</div>';
   };
-  const unpaid = kids.filter(c=>!isFullPaid(c));
-  const paidList = kids.filter(isFullPaid);
+  const unpaid = kids.filter(c=>!fullOf(c));
+  const paidList = kids.filter(fullOf);
   const group = (t,n,arr)=> '<div class="sec"><div class="t">'+t+'</div><div class="n">'+n+'</div></div>'+
     '<div class="list">'+arr.map(rowHtml).join("")+'</div>';
   return header("المدفوعات", arMonth(S.month)+' · '+total+' طفل',
       '<div class="mnav"><button onclick="monthShift(-1)" aria-label="الشهر السابق">›</button><button onclick="monthShift(1)" aria-label="الشهر الجاي">‹</button></div>')+
     '<div class="card sum"><div class="r2"><div class="col"><div class="cl">اتحصّل</div><div class="cv g">'+fmt(paid)+' <span>ج.م</span></div></div><div class="vdiv"></div><div class="col l"><div class="cl">متأخر</div><div class="cv a">'+fmt(late)+' <span>ج.م</span></div></div></div>'+
     '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="foot">'+paidCount+' مدفوع · '+(total-paidCount)+' متأخر · الإجمالي '+fmt(sum)+' ج.م</div>'+
+      (function(){ var d=0,g=0; kids.forEach(function(c){ itemsOf(c.id).forEach(function(x){ d+=(x.amount||0); g+=Math.min(x.amount||0,itemPaid(x.id)); }); });
+        return d>0? '<div class="hintline" style="text-align:right;margin-top:6px">مصروفات أخرى (كتب/يونيفورم/متابعة): محصّل '+fmt(g)+' من '+fmt(d)+' ج.م — كل مصروف بيتحصّل لوحده من جنبه.</div>' : ''; })()+
       (archivedGot>0?'<div class="hintline" style="text-align:right;margin-top:6px">منهم '+fmt(archivedGot)+' ج.م محصّلة من أطفال خارج القايمة (مؤرشفين أو محذوفين) — الفلوس دي محسوبة في اتحصّل.</div>':'')+'</div>'+
     (unpaid.length? group("لسه ما دفعوش", unpaid.length, unpaid) : '')+
     (paidList.length? group("دفعوا", paidList.length, paidList) : '')+
-    '<div class="hintline">دوسي على «تم الدفع» أول ما تحصّلي، ولو حصلت غلطة دوسي على «تراجع» وترجع زي ما كانت.</div>';
+    '<div class="hintline">«تم الدفع» بيخصّ المصروف الشهري للطفل. مصروفات زي الكتب واليونيفورم والمتابعة ليها زرار «تحصيل» لوحدها، وبتظهر تحت كل طفل بالباقي بتاعها. ولو حصلت غلطة دوسي على «تراجع».</div>';
 }
 function remindText(c){
   const due = Math.max(0, feeOf(c) - collectedOf(c));
@@ -1040,6 +1414,7 @@ function openPayAmount(cid){
       (got>0?'<div class="pr"><span>الباقي</span><b>'+fmt(rest)+' ج.م</b></div>':'')+
     '</div>'+
     '<div class="frow"><span class="lbl">المبلغ اللي اتحصّل دلوقتي</span><input class="field" id="payamt" type="number" inputmode="numeric" min="0" max="'+rest+'" value="'+rest+'"></div>'+
+    '<div class="hintline" style="text-align:right">لو الطفل بدأ في نص الشهر، اكتبي المبلغ المتفق عليه — مش لازم الشهر كامل.</div>'+
     '<div class="f2" style="margin-top:8px"><button class="btn full" style="height:46px" onclick="confirmPayAmount(\''+cid+'\')">تأكيد</button>'+
     '<button class="btn ghost" style="height:46px;flex:0 0 96px" onclick="closeSheet()">إلغاء</button></div>'+
     '</div></div>';
@@ -1057,7 +1432,8 @@ async function confirmPayAmount(cid){
   S.pays[cid]=next; render();
   try{
     const r = await authed("api_pay_amount",{p_child_id:cid, p_month:S.month, p_amount:next});
-    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast(saveErrText(r && r.error)); }
+    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast(saveErrText(r && r.error)); return; }
+    render();
   }
   catch(e){ S.pays[cid]=prev; render(); handleErr(e); }
 }
@@ -1068,7 +1444,8 @@ async function undoPay(cid){
   S.pays[cid]=0; render();
   try{
     const r = await authed("api_pay_amount",{p_child_id:cid, p_month:S.month, p_amount:0});
-    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast(saveErrText(r && r.error)); }
+    if(!r || !r.ok){ S.pays[cid]=prev; render(); toast(saveErrText(r && r.error)); return; }
+    render();
   }
   catch(e){ S.pays[cid]=prev; render(); handleErr(e); }
 }
