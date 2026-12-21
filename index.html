@@ -860,6 +860,7 @@ function editChild(id){
       '<span class="unit">سنين</span>'+
       '<input class="field" id="f_am" type="number" inputmode="numeric" min="0" max="11" value="'+esc(String(v("age_months",0)))+'" style="flex:1" oninput="agePreview()">'+
       '<span class="unit">شهور</span></div></div>'+
+    '<div class="frow"><span class="lbl">تاريخ الميلاد (اختياري)</span><input class="field" id="f_birth_date" type="date" value="'+esc(String(v("birth_date")||"").slice(0,10))+'" onchange="agePreview()"></div>'+
     '<div class="ageprev" id="ageprev"></div>'+
     '<div class="frow"><span class="lbl">صورة الطفل</span><div style="display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end">'+
       '<div id="cphotobox">'+ (childPhotoSrc(c)? '<img class="cphoto" src="'+esc(childPhotoSrc(c))+'">' : '<div class="cphoto ph0">'+I.cam+'</div>') +'</div>'+
@@ -916,8 +917,15 @@ function onChildPhoto(inp){
   });
 }
 function agePreview(){
-  var y=el("f_ay"), m=el("f_am"), out=el("ageprev");
+  var y=el("f_ay"), m=el("f_am"), out=el("ageprev"), bd=el("f_birth_date");
   if(!y||!m||!out) return;
+  if(bd && bd.value){
+    var a=ageFromBirth(bd.value);
+    if(a){ var pp=[]; if(a.y>0) pp.push(arNum(a.y)+" "+(a.y===1?"سنة":a.y===2?"سنتين":a.y<=10?"سنين":"سنة"));
+      if(a.m>0) pp.push(arNum(a.m)+" "+(a.m===1?"شهر":a.m===2?"شهرين":a.m<=10?"شهور":"شهر"));
+      out.textContent = pp.length? ("السن: "+pp.join(" و ")+" (من تاريخ الميلاد)") : "السن: أقل من شهر (من تاريخ الميلاد)";
+      return; }
+  }
   var yy=parseInt(y.value)||0, mm=parseInt(m.value)||0;
   var parts=[];
   if(yy>0) parts.push(arNum(yy)+" "+(yy===1?"سنة":yy===2?"سنتين":yy<=10?"سنين":"سنة"));
@@ -987,6 +995,7 @@ async function saveChild(id){
       p_mother:mother,p_phone:phone,p_father:g("father"),p_father_phone:normPhone(g("father_phone")),p_father_job:g("father_job"),
       p_has_siblings:(g("has_siblings")==="1"),p_siblings_info:g("siblings_info"),p_shift:(g("shift")||"صباحي"),
       p_arrival_time:g("arrival_time"),p_due_day:due,p_start_date:(startRaw||null),p_allergy:g("allergy"),p_fee:fee,p_photo:(el("f_photo")?el("f_photo").value:""),
+      p_birth_date:(g("birth_date")||null),
       p_av:(id?0:(1+Math.floor(Math.random()*22)))});
     if(!r || !r.ok){ toast(saveErrText(r && r.error)); return; }
     const cid = (r.child && r.child.id) || id;
@@ -1123,7 +1132,7 @@ async function makeHoliday(){
   if(!confirm("كل الأطفال ("+S.children.length+") هيتحسبوا إجازة، واليوم يتقفل. تمشي؟")) return;
   try{
     const r = await authed("api_day_holiday",{p_d:S.date, p_on:true});
-    if(!r || !r.ok){ toast("مش قادر أسجّل الإجازة — جرّبي تاني"); return; }
+    if(!r || !r.ok){ toast(r && r.error==="future" ? "اليوم ده لسه مجاش" : "مش قادر أسجّل الإجازة — جرّبي تاني"); return; }
     S.days[S.date]={at:r.confirmed_at, holiday:true};
     const a = (S.att[S.date]=S.att[S.date]||{});
     S.children.forEach(function(c){ a[c.id]=false; });
@@ -1176,8 +1185,19 @@ async function confirmDay(){
 /* ================= child's day ================= */
 function recOf(cid,d){ return S.recs[d+"|"+cid] || {eat:false,sleep:false,toilet:false,note:"",photo:"",has_photo:false,sk:{},teacher:""}; }
 
+function ageFromBirth(bd){
+  try{
+    var p=String(bd).slice(0,10).split("-"); if(p.length<3) return null;
+    var by=+p[0], bm=+p[1], bd2=+p[2];
+    var t=todayISO().split("-"); var ty=+t[0], tm=+t[1], td=+t[2];
+    var months=(ty-by)*12+(tm-bm); if(td<bd2) months--;
+    if(!isFinite(months) || months<0) return null;
+    return {y:Math.floor(months/12), m:months%12};
+  }catch(e){ return null; }
+}
 function ageText(c){
-  var y=Number(c.age_years||0), m=Number(c.age_months||0);
+  var a = c && c.birth_date ? ageFromBirth(c.birth_date) : null;
+  var y = a ? a.y : Number(c&&c.age_years||0), m = a ? a.m : Number(c&&c.age_months||0);
   var parts=[];
   if(y>0) parts.push(y+" "+(y===1?"سنة":y===2?"سنتين":y<=10?"سنين":"سنة"));
   if(m>0) parts.push(m+" "+(m===1?"شهر":m===2?"شهرين":m<=10?"شهور":"شهر"));
@@ -1654,8 +1674,11 @@ function viewPayments(){
         '<div class="payrow">'+wa+'<button class="ubtn" onclick="undoPay(\''+c.id+'\')">تراجع</button></div>'
       : '<div class="payact"><button class="paybtn" onclick="openPayAmount(\''+c.id+'\')" aria-label="تسجيل الدفع">'+IC_CHECK+'<span>تم الدفع</span></button></div>'+
         '<div class="remind">'+wa+'</div>';
+    const dueDay = Number(c.due_day||0);
+    const pastDue = !full && dueDay>0 && S.month===monthKey() && Number(todayISO().slice(8,10))>dueDay;
     return '<div class="pay '+(full?"":"late")+'"><div class="pmain">'+avImg(c)+''+
-      '<div class="rmeta"><div class="pn" style="font-size:13.5px;font-weight:700">'+esc(c.name)+'</div><div class="rsub" style="font-size:10.5px">أم: '+esc(c.mother)+'</div></div>'+
+      '<div class="rmeta"><div class="pn" style="font-size:13.5px;font-weight:700">'+esc(c.name)+'</div><div class="rsub" style="font-size:10.5px">أم: '+esc(c.mother)+'</div>'+
+      (pastDue? '<div class="rsub" style="font-size:10.5px;color:#B4553F;font-weight:700">فات ميعاد الدفع (يوم '+dueDay+')</div>':'')+'</div>'+
       '<div class="amt"><div class="av2">'+fmt(dueOf(c))+' <span>ج.م</span></div></div></div>'+
       body+(hasItems?itemLines(c):'')+'</div>';
   };
@@ -1818,7 +1841,9 @@ function openData(){
 
 async function loadDataStats(){
   try{
-    const d = await authed("api_export");
+    const yr0 = todayISO().slice(0,4);
+    const d = await authed("api_export",{p_from:yr0+"-01-01", p_to:todayISO()});
+    if(!d || !d.ok){ el("datastats").textContent="مش قادر أجيب الأرقام دلوقتي"; return; }
     const days = (d.attendance_days||[]).length;
     const attRows = (d.attendance||[]).length;
     const recs = (d.day_records||[]).length;
@@ -1847,7 +1872,9 @@ function download(name, text, type){
 async function doExport(kind){
   try{
     toast("بنجهّز النسخة…");
-    const d = await authed("api_export");
+    const yr = todayISO().slice(0,4);
+    const d = await authed("api_export",{p_from:yr+"-01-01", p_to:todayISO()});
+    if(!d || !d.ok){ toast("مش قادر أجهّز النسخة دلوقتي"); return; }
     const stamp = todayISO();
     if(kind==="json"){
       download("hadana-"+stamp+".json", JSON.stringify(d,null,1), "application/json");
