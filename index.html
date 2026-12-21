@@ -394,7 +394,12 @@ function saveErrText(code){
 function safePhoto(u){ return (typeof u==="string" && /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : ""; }
 function toast(msg){ const r=el("toastRoot"); r.innerHTML='<div class="toast">'+esc(msg)+'</div>'; clearTimeout(window.__tt); window.__tt=setTimeout(()=>{r.innerHTML="";},2600); }
 function isoOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function todayISO(){ return isoOf(new Date()); }
+function cairoToday(){
+  try{
+    return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  }catch(e){ return isoOf(new Date()); }
+}
+function todayISO(){ return cairoToday(); }
 function monthKey(){ return todayISO().slice(0,7); }
 function parseISO(s){ const p=String(s).split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
 function addDays(s,n){ const d=parseISO(s); d.setDate(d.getDate()+n); return isoOf(d); }
@@ -477,6 +482,7 @@ async function refresh(){
     S.att={}; (d.att||[]).forEach(a=>{ (S.att[a.d]=S.att[a.d]||{})[a.child_id]=a.present; });
     S.days={}; (d.days||[]).forEach(x=>{ S.days[x.d]={at:x.confirmed_at, holiday:!!x.holiday}; });
     S.bc={}; (d.bc||[]).forEach(x=>{ S.bc[x.d+'|'+x.child_id]=true; });
+    S.audit=(d.audit||[]);
     S.recs={}; (d.recs||[]).forEach(r=>{ r.photo=safePhoto(r.photo); r.has_photo=!!(r.has_photo||r.photo); S.recs[r.d+"|"+r.child_id]=r; });
     const feeMap={}; (S.children||[]).forEach(c=>{ feeMap[c.id]=c.fee||0; });
     S.fees={}; S.meta={};
@@ -856,11 +862,11 @@ function editChild(id){
       '<span class="unit">شهور</span></div></div>'+
     '<div class="ageprev" id="ageprev"></div>'+
     '<div class="frow"><span class="lbl">صورة الطفل</span><div style="display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end">'+
-      '<div id="cphotobox">'+ (v("photo")? '<img class="cphoto" src="'+esc(safePhoto(v("photo")))+'">' : '<div class="cphoto ph0">'+I.cam+'</div>') +'</div>'+
+      '<div id="cphotobox">'+ (childPhotoSrc(c)? '<img class="cphoto" src="'+esc(childPhotoSrc(c))+'">' : '<div class="cphoto ph0">'+I.cam+'</div>') +'</div>'+
       '<label class="btn sm ghost" style="height:36px;display:flex;align-items:center;cursor:pointer">اختيار صورة'+
       '<input type="file" accept="image/*" style="display:none" onchange="onChildPhoto(this)"></label>'+
     '</div></div>'+
-    '<input type="hidden" id="f_photo" value="'+esc(safePhoto(v("photo")))+'">'+
+    '<input type="hidden" id="f_photo" value="'+esc(childPhotoSrc(c))+'" data-keep="'+(c&&c.has_photo?"1":"")+'">'+
     f("اسم الأم","mother",v("mother"),'maxlength="80"')+
     f("رقم واتساب الأم","phone",v("phone"),'type="tel" inputmode="tel" maxlength="20" placeholder="01xxxxxxxxx"')+
     '<div class="fgrp">الأب</div>'+
@@ -1081,8 +1087,10 @@ function viewAttendance(){
     actions = '<div class="lockrow"><div class="lockedbar">'+I.sun+'<span>إجازة · '+stamp+'</span></div>'+
       '<button class="btn ghost" onclick="unHoliday()">إلغاء الإجازة</button></div>';
   } else if(locked){
+    var ne = dayEdits(d).filter(function(x){ return x.action==="edit_after_lock"; }).length;
     actions = '<div class="lockrow"><div class="lockedbar">'+I.lock+'<span>'+stamp+'</span></div>'+
-      '<button class="btn ghost" onclick="unlockDay()">'+I.edit+'فتح اليوم للتعديل</button></div>';
+      '<button class="btn ghost" onclick="unlockDay()">'+I.edit+'فتح اليوم للتعديل</button></div>'+
+      (ne? '<div class="hintline" style="text-align:right">اتعدّل بعد القفل '+ne+(ne===1?" مرة":" مرات")+' — اضغطي على الطفل تشوفي آخر تعديل.</div>' : '');
   } else if(isFuture){
     actions = holBtn;
   } else {
@@ -1229,8 +1237,19 @@ function setTeacher(v){
   clearTimeout(window.__tt2);
   window.__tt2=setTimeout(async function(){ await saveRecAt(c.id,S.date,{teacher:String(v||"").slice(0,80)}); },700);
 }
+const childPhotoCache={}, childPhotoTried={};
+function childPhotoSrc(c){ return (c && childPhotoCache[c.id]) ? childPhotoCache[c.id] : ""; }
+async function ensureChildPhoto(cid){
+  if(!cid || childPhotoTried[cid]) return;
+  childPhotoTried[cid]=true;
+  try{
+    const r=await authed("api_child_photo",{p_child_id:cid});
+    if(r && r.ok && r.photo){ const p=safePhoto(r.photo); if(p){ childPhotoCache[cid]=p; render(); } }
+  }catch(e){}
+}
 function avImg(c,cls){
-  var ph = c && c.photo ? safePhoto(c.photo) : "";
+  var ph = childPhotoSrc(c);
+  if(c && !ph && c.has_photo) ensureChildPhoto(c.id);
   return '<img class="'+(cls||"av")+'" alt="" src="'+(ph||av(c&&c.av))+'">';
 }
 function openHours(){
@@ -1262,6 +1281,15 @@ function hoursLine(){
   return parts.length? parts.join(" · ") : "";
 }
 function arHM(t){ return String(t||"").replace(/^0/,""); }
+function dayEdits(d, cid){
+  return (S.audit||[]).filter(function(x){ return x.d===d && (!cid || x.child_id===cid); });
+}
+function editsLine(d, cid){
+  var e = dayEdits(d, cid).filter(function(x){ return x.action==="edit_after_lock"; });
+  if(!e.length) return "";
+  var last = e[e.length-1];
+  return '<div class="hintline" style="text-align:right">اتعدّل بعد القفل '+e.length+(e.length===1?" مرة":" مرات")+' — آخرها بواسطة '+esc(last.by||"—")+' الساعة '+arTime(last.at)+'</div>';
+}
 
 function viewDay(){
   const c = S.children.find(x=>x.id===S.sel) || S.children[0];
@@ -1272,6 +1300,7 @@ function viewDay(){
   const strip = S.children.map(x=>'<button class="sitem '+(x.id===c.id?"on":"")+'" onclick="pickChild(\''+x.id+'\')">'+avImg(x,'')+esc(x.name.split(" ")[0])+'</button>').join("");
   return header("اليوم", esc(c.name)+' · '+ageText(c)+' · أم: '+esc(c.mother),
       (present===true ? '<span class="chip ok">حاضر</span>' : present===false ? '<span class="chip soft">غايب</span>' : '<span class="chip warn">لسه</span>'))+
+    editsLine(S.date, c.id)+
     '<div class="dstrip small">'+dayPickerStrip()+'</div>'+
     '<div class="strip">'+strip+'</div>'+
     '<div class="sec"><div class="t">سجّل يوم الطفل</div><div class="n">بيتحفظ على السيرفر</div></div>'+
@@ -1323,7 +1352,7 @@ async function saveRecAt(cid,d,patch){
   const rec = Object.assign({}, prev, p);
   S.recs[key]=rec;
   try{
-    const r = await authed("api_day_save2",{p_child_id:cid, p_d:d, p_eat:!!rec.eat, p_sleep:!!rec.sleep, p_toilet:!!rec.toilet, p_note:rec.note||"", p_photo:rec.photo||"", p_sk:(rec.sk||{}), p_teacher:rec.teacher||""});
+    const r = await authed("api_day_patch",{p_child_id:cid, p_d:d, p_patch:p});
     if(!r || !r.ok){ S.recs[key]=prev; toast(saveErrText(r && r.error)); return false; }
     return true;
   }catch(e){ S.recs[key]=prev; handleErr(e); return false; }
