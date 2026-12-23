@@ -549,7 +549,10 @@ async function doChangePw(){
 function claimToken(){
   try{
     const h = String(location.hash||"");
-    const m = h.match(/[#&]claim=([0-9a-f]{16,128})/i);
+    let m = h.match(/[#&]claim=([0-9a-f]{16,128})/i);
+    if(m) return m[1];
+    const q = String(location.search||"");
+    m = q.match(/[?&]claim=([0-9a-f]{16,128})/i);
     return m ? m[1] : "";
   }catch(e){ return ""; }
 }
@@ -1928,6 +1931,7 @@ function csv(s){ return '"'+String(s==null?"":s).replace(/"/g,'""')+'"'; }
 
 /* ================= go ================= */
 window.addEventListener("DOMContentLoaded", boot);
+window.addEventListener("hashchange", function(){ try{ if(claimToken()) boot(); }catch(e){} });
 
 </script>
 </body>
