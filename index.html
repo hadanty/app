@@ -1002,10 +1002,13 @@ async function saveChild(id){
       p_av:(id?0:(1+Math.floor(Math.random()*22)))});
     if(!r || !r.ok){ toast(saveErrText(r && r.error)); return; }
     const cid = (r.child && r.child.id) || id;
-    const r2 = await authed("api_child_extras_set",{p_child_id:cid,p_collectors:cols,p_fees:fees});
-    if(!r2 || !r2.ok){ toast(saveErrText(r2 && r2.error)); }
-    closeSheet();
-    await refresh();
+    try{
+      const r2 = await authed("api_child_extras_set",{p_child_id:cid,p_collectors:cols,p_fees:fees});
+      if(!r2 || !r2.ok){ toast(saveErrText(r2 && r2.error)); }
+    }finally{
+      closeSheet();
+      await refresh();
+    }
     toast(id?"اتحفظت التعديلات":"اتضاف الطفل");
   }catch(e){ handleErr(e); }
 }
@@ -1116,7 +1119,7 @@ function viewAttendance(){
     ((!locked && !holiday && !isFuture && !hintOff()) ? '<div class="hintbar">'+I.check+'<span>دوسي على صورة الطفل اللي جه، وفي آخر اليوم «تأكيد حضور اليوم».</span><button class="hintx" onclick="hideHint()" aria-label="قفل التنبيه">×</button></div>' : '')+
     (hoursLine()? '<div class="hoursline">'+I.sun+'<span>مواعيد الحضانة: '+hoursLine()+'</span></div>':'')+
     summary+
-    ((holiday || !marked) ? '' : '<div class="filt"><button class="fchip '+(S.onlyAbsent?"on":"")+'" onclick="toggleAbsent()">'+(S.onlyAbsent? I.check : '')+'لسه ما حضرش · '+(total-present)+'</button></div>')+
+    ((holiday || !marked || (total-present)===0) ? '' : '<div class="filt"><button class="fchip '+(S.onlyAbsent?"on":"")+'" onclick="toggleAbsent()">'+(S.onlyAbsent? I.check : '')+'لسه ما حضرش · '+(total-present)+'</button></div>')+
     '<div class="grid">'+grid+'</div>'+
     actions+
     '<div style="height:8px"></div>';
@@ -1155,6 +1158,14 @@ async function unHoliday(){
 }
 
 async function toggleAtt(cid){
+  const conf0 = S.days[S.date];
+  if(conf0 && conf0.at && !conf0.holiday){ toast("اليوم مقفول — افتحي «فتح اليوم للتعديل» الأول"); return; }
+  S.attBusy = S.attBusy || {};
+  if(S.attBusy[cid]) return;
+  S.attBusy[cid] = true;
+  try{ await toggleAtt2(cid); } finally { S.attBusy[cid] = false; }
+}
+async function toggleAtt2(cid){
   const a = attFor(S.date);
   const next = !a[cid];
   const prev = a[cid];
