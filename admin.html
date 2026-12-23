@@ -457,7 +457,7 @@ function renderList(){
           '<div class="rsub" style="margin-top:2px">'+users+'</div></div>'+
           '<span class="chip '+(nur.active?"ok":"warn")+'">'+(nur.active?"نشطة":"موقوفة")+'</span>'+
         '</div>'+
-        '<div class="admrow"><span><b>'+nur.children+'</b> طفل</span><span>آخر دخول: '+fmtDate(nur.last_active)+'</span></div>'+
+        '<div class="admrow"><span><b>'+nur.children+'</b> طفل</span>'+(nur.last_active? '<span>آخر دخول: '+fmtDate(nur.last_active)+'</span>' : '')+'</div>'+
         '<div class="admbtns">'+
           (ulist.length
             ? '<button class="btn sm ghost" data-act="pw" data-id="'+esc(nur.id)+'" data-uid="'+esc(ulist[0].id)+'">إعادة تعيين كلمة السر</button>'
@@ -598,7 +598,7 @@ function openPurgeDialog(nurId, nurName){
         '<div style="font-weight:800;color:#A34A36;font-size:14px">مسح نهائي — '+esc(r.name)+'</div>'+
         '<div class="hintline" style="text-align:right;padding:4px 0 0;color:#8A5A45">ده بيمسح كل حاجة تخص الحضانة دي. مش ممكن نرجّعها تاني.</div></div>'+
       '<div class="paysum">'+
-        line("أطفال (والمؤرشفين)", c.children||0)+
+        line("أطفال والمؤرشفين", c.children||0)+
         line("الأشخاص المسموح لهم الاستلام", c.collectors||0)+
         line("بنود المصروفات", c.fee_items||0)+
         line("مدفوعات", c.payments||0)+

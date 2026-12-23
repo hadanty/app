@@ -1097,19 +1097,19 @@ function viewAttendance(){
       '</div>';
 
   const holBtn = S.children.length ? '<button class="btn ghost" style="width:100%;height:44px;margin-top:8px" onclick="makeHoliday()">'+I.sun+(isToday?'النهارده إجازة':'اليوم ده إجازة')+'</button>' : '';
-  let actions;
+  let topRow;
   if(holiday){
-    actions = '<div class="lockrow"><div class="lockedbar">'+I.sun+'<span>إجازة · '+stamp+'</span></div>'+
+    topRow = '<div class="lockrow"><div class="lockedbar">'+I.sun+'<span>إجازة · '+stamp+'</span></div>'+
       '<button class="btn ghost" onclick="unHoliday()">إلغاء الإجازة</button></div>';
   } else if(locked){
     var ne = dayEdits(d).filter(function(x){ return x.action==="edit_after_lock"; }).length;
-    actions = '<div class="lockrow"><div class="lockedbar">'+I.lock+'<span>'+stamp+'</span></div>'+
+    topRow = '<div class="lockrow"><div class="lockedbar">'+I.lock+'<span>'+stamp+'</span></div>'+
       '<button class="btn ghost" onclick="unlockDay()">'+I.edit+'فتح اليوم للتعديل</button></div>'+
       (ne? '<div class="hintline" style="text-align:right">اتعدّل بعد القفل '+ne+(ne===1?" مرة":" مرات")+' — اضغطي على الطفل تشوفي آخر تعديل.</div>' : '');
   } else if(isFuture){
-    actions = holBtn;
+    topRow = holBtn;
   } else {
-    actions = '<button class="btn full" '+(marked?'':'disabled')+' onclick="confirmDay()">'+I.check+'تأكيد حضور اليوم</button>'+
+    topRow = '<button class="btn full" '+(marked?'':'disabled')+' onclick="confirmDay()">'+I.check+'تأكيد حضور اليوم</button>'+
       (marked?'':'<div class="foot" style="text-align:center;margin-top:7px">سجّلي طفل واحد الأول</div>')+
       holBtn;
   }
@@ -1120,8 +1120,8 @@ function viewAttendance(){
     (hoursLine()? '<div class="hoursline">'+I.sun+'<span>مواعيد الحضانة: '+hoursLine()+'</span></div>':'')+
     summary+
     ((holiday || !marked || (total-present)===0) ? '' : '<div class="filt"><button class="fchip '+(S.onlyAbsent?"on":"")+'" onclick="toggleAbsent()">'+(S.onlyAbsent? I.check : '')+'لسه ما حضرش · '+(total-present)+'</button></div>')+
+    topRow+
     '<div class="grid">'+grid+'</div>'+
-    actions+
     '<div style="height:8px"></div>';
 }
 
@@ -1544,7 +1544,7 @@ function viewMessage(){
     '<div class="sec"><div class="t">اللي هيتبعت</div><div class="n">معاينة</div></div>'+
     '<div class="card" style="overflow:hidden"><div class="wahead"><div class="wic">'+I.wa+'</div>نفس الرسالة لكل أم<span class="tag">واتساب</span></div>'+
       '<div class="bubble" id="bub2" style="margin:0 10px 11px">'+esc(S.msg||"…")+'</div></div>'+
-    '<div class="sec"><div class="t">لكل أم لوحدها</div><div class="n">'+bcastOpened()+' من '+bcastMothers().length+' رقم</div></div>'+
+    '<div class="sec"><div class="t">لكل أم لوحدها</div><div class="n">'+bcastOpened()+' من '+bcastMothers().length+' أم</div></div>'+
     '<div class="card" style="padding:2px 12px">'+
       (bcastMothers().length
         ? bcastMothers().map(function(c){
